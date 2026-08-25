@@ -247,6 +247,10 @@ export const AssessmentWorkbench: React.FC<AssessmentWorkbenchProps> = ({ state,
                       <span className="status-chip neutral">{assessment.github_policy_status}</span>
                     </div>
                     <div>
+                      Policy Semantics:{' '}
+                      <span className="status-chip neutral">{assessment.policy_semantics_status}</span>
+                    </div>
+                    <div>
                       Activity Status:{' '}
                       <span className="status-chip neutral">{assessment.github_activity_status}</span>
                     </div>
@@ -261,6 +265,10 @@ export const AssessmentWorkbench: React.FC<AssessmentWorkbenchProps> = ({ state,
                   </div>
 
                   <div style={{ marginTop: '12px', fontSize: '0.8125rem' }}>
+                    <div>
+                      Interpreted Rule: <strong>{assessment.policy_absence_days} days</strong> ·{' '}
+                      {assessment.qualifying_actions.join(', ') || 'No supported qualifying actions'}
+                    </div>
                     <div>
                       Qualifying Activity Records:{' '}
                       <strong>{assessment.qualifying_activity_count}</strong>

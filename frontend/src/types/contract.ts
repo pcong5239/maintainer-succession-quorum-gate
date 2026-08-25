@@ -67,6 +67,9 @@ export interface AssessmentRecordView {
   window_start: string;
   window_end: string;
   github_policy_status: string;
+  policy_semantics_status: string;
+  policy_absence_days: number;
+  qualifying_actions: string[];
   github_activity_status: string;
   npm_status: string;
   notice_status: string;

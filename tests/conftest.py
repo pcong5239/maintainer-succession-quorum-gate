@@ -88,8 +88,10 @@ class Nondet:
         self.results = []
         self.prompts = []
         self.default_result = {
-            "outcome": "VACANCY_THRESHOLD_MET",
-            "reason": "Public-evidence threshold met: zero qualifying activity across complete 90-day window under frozen policy.",
+            "status": "VALID",
+            "absence_days": 90,
+            "notice_required": True,
+            "qualifying_actions": ["GOVERNANCE_COMMIT", "MERGED_PR", "NPM_RELEASE", "RELEASE"],
         }
 
     def exec_prompt(self, prompt, response_format=None):
@@ -97,6 +99,11 @@ class Nondet:
         self.prompts.append(prompt)
         if self.results:
             return dict(self.results.pop(0))
+        lower = prompt.lower()
+        if "contradictory and malformed" in lower:
+            return {"status": "AMBIGUOUS", "absence_days": 0, "notice_required": False, "qualifying_actions": []}
+        if "general readme" in lower:
+            return {"status": "UNSUPPORTED", "absence_days": 0, "notice_required": False, "qualifying_actions": []}
         return dict(self.default_result)
 
 

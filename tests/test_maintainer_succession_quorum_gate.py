@@ -17,7 +17,7 @@ VOTER_3 = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 VOTER_4 = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 STRANGER = "0xcccccccccccccccccccccccccccccccccccccccc"
 
-SAMPLE_POLICY = "Governance Policy v1: Succession Notice Requirement. Notice period is 90 days."
+SAMPLE_POLICY = "Governance Policy v1: public succession notice is required after 90 days. Qualifying activity: merged PR, release, governance commit, or npm release."
 SAMPLE_DIGEST = hashlib.sha256(SAMPLE_POLICY.encode("utf-8")).hexdigest()
 SAMPLE_COMMIT = "a" * 40
 SAMPLE_RELEASE_DIGEST = "b" * 64
@@ -219,7 +219,7 @@ def test_assess_vacancy_notice_absent_yields_policy_not_satisfied(contract_modul
     assert outcome == "POLICY_NOT_SATISFIED"
     rec = gate2.get_current_assessment(1)
     assert rec["notice_status"] == "ABSENT"
-    assert "missing explicit succession/vacancy notice clause" in rec["reason"]
+    assert "does not define the supported 90-day notice" in rec["reason"]
 
 
 def test_assess_vacancy_notice_ambiguous_yields_unresolved(contract_module):
@@ -543,6 +543,53 @@ def test_consensus_llm_exception_yields_unresolved_no_succession(contract_module
     outcome = gate.assess_vacancy(1)
     assert outcome == "UNRESOLVED"
     assert gate.get_role(1)["authority_state"] == "HOLD"
+    assert gate.get_council()["has_active_ballot"] is False
+
+
+def test_policy_semantics_change_whether_same_merge_activity_qualifies(contract_module, gate):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [{
+        "sha": "1" * 40,
+        "commit": {"author": {"date": "2026-07-10T12:00:00Z"}, "message": "Merge pull request #1"},
+        "author": {"login": "alice"},
+    }])
+    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
+    release_only = {"status": "VALID", "absence_days": 90, "notice_required": True, "qualifying_actions": ["RELEASE"]}
+    contract_module.gl.nondet.results = [release_only, release_only]
+
+    assert gate.assess_vacancy(1) == "VACANCY_THRESHOLD_MET"
+    assert gate.get_current_assessment(1)["qualifying_activity_count"] == 0
+
+
+def test_unsupported_policy_window_fails_safe(contract_module, gate):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [])
+    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
+    unsupported = {"status": "VALID", "absence_days": 60, "notice_required": True, "qualifying_actions": ["MERGED_PR"]}
+    contract_module.gl.nondet.results = [unsupported, unsupported]
+
+    assert gate.assess_vacancy(1) == "POLICY_NOT_SATISFIED"
+    assert gate.get_role(1)["authority_state"] == "HOLD"
+
+
+def test_policy_semantic_disagreement_rejects_without_mutation(contract_module, gate):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [])
+    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
+    contract_module.gl.nondet.results = [
+        {"status": "VALID", "absence_days": 90, "notice_required": True, "qualifying_actions": ["RELEASE"]},
+        {"status": "VALID", "absence_days": 90, "notice_required": True, "qualifying_actions": ["MERGED_PR"]},
+    ]
+
+    with pytest.raises(Exception, match="VALIDATOR_CONSENSUS_DISAGREEMENT"):
+        gate.assess_vacancy(1)
+    assert gate.get_role(1)["authority_state"] == "INCUMBENT"
     assert gate.get_council()["has_active_ballot"] is False
 
 
