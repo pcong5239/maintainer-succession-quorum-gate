@@ -1,0 +1,49 @@
+# Environment & Python Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Python Cache & Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.genvm/
+.genlayer/
+.tool-home/
+.venv-*/
+.predeploy-home*/
+artifacts/
+
+# Node & Next.js
+node_modules/
+.next/
+.vercel/
+out/
+build/
+dist/
+.npm-cache/
+.sdk-inspect/
+*.tsbuildinfo
+
+# Local AI/Governance Pointers (never publish)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# Local Environment Variables & Secrets
+.env
+.env*.local
+.env.development
+.env.production
+.env.staging
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
