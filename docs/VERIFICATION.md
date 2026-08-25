@@ -1,11 +1,13 @@
 # Verification
 
-## Exact revision
+## Contract implementation revision
 
-- Commit: `0b1f6c83ecfe6c1998824fff50c145a799b5021a`
+- Contract implementation commit: `0b1f6c83ecfe6c1998824fff50c145a799b5021a`
 - Contract source SHA-256: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`
 - Network: GenLayer Studionet, chain ID `61999`
 - Contract address, deployment transaction, Explorer link, deployed-source parity, and live web: recorded after their governing gates pass
+
+The exact complete reviewed commit is recorded in each immutable checkpoint package. It is intentionally not embedded as the hash of the commit containing this file, because changing that value would create an impossible self-referential Git hash.
 
 ## Reproducible local checks
 
