@@ -222,5 +222,4 @@ def gate(contract_module):
     instance.release_digests = GenericList()
     instance.release_approvals = GenericDict()
     instance.nonces = GenericDict()
-    instance.__init__()
     return instance

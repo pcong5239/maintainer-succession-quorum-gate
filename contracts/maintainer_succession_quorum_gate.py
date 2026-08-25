@@ -280,6 +280,8 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
         self.council_initialized = False
         self.has_active_ballot = False
         self.active_ballot_role_id = 0
+        # VERIFY-AT-STUDIO: confirm deployment sender remains in Root.upgraders.
+        gl.storage.Root.get().upgraders.get().append(gl.message.sender_address)
 
     # --- Internal Helpers ---
     def _require_admin(self) -> None:

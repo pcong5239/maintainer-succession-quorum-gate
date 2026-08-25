@@ -753,7 +753,7 @@ def test_candidate_declines_succession(contract_module, gate):
 
 
 def test_contract_upgrade(contract_module, gate):
-    contract_module.gl._root_state.upgraders.get().append(contract_module.Address(ADMIN))
+    assert gate.get_upgraders() == [ADMIN]
 
     set_caller(contract_module, STRANGER)
     with pytest.raises(Exception, match="UNAUTHORIZED_UPGRADER"):
