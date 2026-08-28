@@ -31,6 +31,7 @@ The constructor registers the deployment sender in `gl.storage.Root.get().upgrad
 - Council policy: `llvm-www`, commit `d8a667df93fe5ef58dd8670f6fc9ffbf2c0f78c9`, path `proposals/LP0004-project-governance.md`, digest `49b4b87fc9cf687f993dce9e3b5b19b37f892bff585688754b5e271a10034836`.
 - Frozen readback: `ACTIVE`, two roles, three voters, quorum two, and no active ballot.
 - A subsequent assessment submission was rejected before transaction creation because Studio returned `Rate limit exceeded: 500 requests per hour` at `2026-08-28T13:04:08Z`; no state mutation occurred.
+- A later role-1 assessment transaction `0x6e37a7e5c5b419477a85b5b0793c8cd44dc55b227b0b347812eead39ae6e6d28` finalized with GenVM `SUCCESS` but consensus `Undetermined` after three validator disagreements in the final round. The normalized result was `UNRESOLVED`; no accepted assessment state transition or ballot was produced. Explorer evidence is at `https://explorer-studio.genlayer.com/tx/0x6e37a7e5c5b419477a85b5b0793c8cd44dc55b227b0b347812eead39ae6e6d28`.
 - The frontend correction was locally verified with 30 frontend tests, typecheck, and production build; no Vercel deployment has been made.
 - Some setup rows are currently represented by short hashes in the Studio UI and must be reconciled to full hashes before final release evidence.
 

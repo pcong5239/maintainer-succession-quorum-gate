@@ -51,6 +51,9 @@ Results: contract `32 passed`; GenVM lint/validation passed with 33 methods; com
 - Freeze finalized: `freeze_council` `0xe6a902dfc328314c827c458edae06f4bb47b6a380b9f024782e225193547022b`.
 - Frozen council readback: `ACTIVE`, `roles_count=2`, `voters_count=3`, `quorum=2`, `has_active_ballot=false`, `active_ballot_role_id=0`; policy fields match the recorded LLVM fixture.
 - The role-1 assessment attempt was rejected before transaction creation by Studio RPC rate limiting (`Rate limit exceeded: 500 requests per hour`, `2026-08-28T13:04:08Z`); it caused no state mutation.
+- A later role-1 assessment transaction was created and finalized as `0x6e37a7e5c5b419477a85b5b0793c8cd44dc55b227b0b347812eead39ae6e6d28`; Explorer records `FINALIZED`, GenVM `SUCCESS`, Normal execution, rotation count `3`, and consensus result `Undetermined`. The return value was `UNRESOLVED` with leader evidence `github_activity_status=UNAVAILABLE`, `policy_semantics_status=UNSUPPORTED`, and `notice_status=ABSENT`.
+- Explorer consensus data records three disagreeing validators and one agreeing validator in the final round; all successful validator/leader receipts returned `UNRESOLVED` and retained the same contract-state hash `c3198edc038ab3ebbfb1d2a3649648bed3b581c4dd09644e91684678bd1db2bb`. No accepted state transition or succession ballot was produced. The subsequent Studio read attempt hit a generic RPC state-read error, so no assessment/ballot PASS is claimed.
+- Assessment transaction Explorer: `https://explorer-studio.genlayer.com/tx/0x6e37a7e5c5b419477a85b5b0793c8cd44dc55b227b0b347812eead39ae6e6d28`.
 - The earlier melkor deployment is retained as a safe-fail negative proof: its assessment returned `POLICY_NOT_SATISFIED` and opened no ballot.
 - No live PASS is claimed for the assessment, ballot, succession, release, upgrade, or Vercel rows until each has a full hash, finalized receipt, and authoritative readback.
 
@@ -62,7 +65,7 @@ Every write row will record exact source revision, account/role, arguments, tran
 |---|---|---|---|
 | PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment, source parity, `get_upgraders`, and `get_code_hash` PASS |
 | PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | council/roles/voters/freeze finalized with full hashes; negative/replay cases pending |
-| PD-03 | Continuity and policy-dependent semantics | permissionless assessor | blocked at Studio RPC limit before assessment transaction |
+| PD-03 | Continuity and policy-dependent semantics | permissionless assessor | assessment finalized `UNDETERMINED` after validator disagreement; no state mutation or ballot; positive continuity remains unproven |
 | PD-04 | Unavailable/ambiguous policy fails safe and retry works | permissionless assessor | melkor safe-fail negative proof recorded; replacement retry pending |
 | PD-05 | Ballot below/at quorum, duplicate/unauthorized vote | frozen voters plus outsider | `cast_vote`; ballot/vote views |
 | PD-06 | Candidate decline restores incumbent | selected backup | `decline_succession`; role/ballot views |
