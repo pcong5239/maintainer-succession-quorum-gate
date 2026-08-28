@@ -4,7 +4,8 @@ Maintainer Succession Quorum Gate is a GenLayer governance workbench that interp
 
 ## Verified links
 
-- Studionet contract and Explorer: added after the approved exact-source deployment
+- Studionet contract: [`0xdBaCfc7CBefba1f56a09db99205319142B1A2206`](https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206)
+- Deployment transaction: [`0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`](https://explorer-studio.genlayer.com/tx/0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e)
 - Live application: added after the verified Vercel release
 - Release evidence: [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
@@ -64,12 +65,13 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 ## Tests and verification
 
-Current local results for the pre-deployment revision:
+Current local results for the exact PRE_DEPLOY-approved source revision:
 
 - Contract: 32 tests passed.
 - GenVM lint and validation: passed; 33 public methods.
 - Frontend: 28 tests passed; TypeScript check and production build passed.
-- Live Studionet and Vercel results are not claimed before those gates complete.
+- Studionet deployment is finalized and the replacement council fixture is frozen; the live assessment/matrix remains in progress.
+- Vercel results are not claimed before the deployment and user-wallet E2E gates complete.
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact-revision evidence ledger.
 

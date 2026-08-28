@@ -2,10 +2,14 @@
 
 ## Contract implementation revision
 
-- Contract implementation commit: `0b1f6c83ecfe6c1998824fff50c145a799b5021a`
+- Exact PRE_DEPLOY-approved source revision: `e5e9c9f28283126f9dd8b77b5d34ac84d5a3300a`
+- Contract implementation ancestor: `0b1f6c83ecfe6c1998824fff50c145a799b5021a`
 - Contract source SHA-256: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`
 - Network: GenLayer Studionet, chain ID `61999`
-- Contract address, deployment transaction, Explorer link, deployed-source parity, and live web: recorded after their governing gates pass
+- Replacement contract: `0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
+- Deployment transaction: `0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`
+- Explorer: `https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
+- Studio deployment status: `FINALIZED`; code-hash/upgrader readback and complete deployed-source evidence remain open.
 
 The exact complete reviewed commit is recorded in each immutable checkpoint package. It is intentionally not embedded as the hash of the commit containing this file, because changing that value would create an impossible self-referential Git hash.
 
@@ -24,16 +28,24 @@ npm run build
 
 Results: contract `32 passed`; GenVM lint/validation passed with 33 methods; compileall passed; frontend `28 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
+## Live evidence currently recorded
+
+- Replacement council creation finalized: `0x725efc08c2de838cb5bf4ae613a098c1de96b7cb10008c7f0aaff5b96ab09c85`.
+- Frozen council readback: `ACTIVE`, `roles_count=2`, `voters_count=3`, `quorum=2`, `has_active_ballot=false`, `active_ballot_role_id=0`; policy fields match the recorded LLVM fixture.
+- The role-1 assessment attempt was rejected before transaction creation by Studio RPC rate limiting (`Rate limit exceeded: 500 requests per hour`, `2026-08-28T13:04:08Z`); it caused no state mutation.
+- The earlier melkor deployment is retained as a safe-fail negative proof: its assessment returned `POLICY_NOT_SATISFIED` and opened no ballot.
+- No live PASS is claimed for the assessment, ballot, succession, release, upgrade, or Vercel rows until each has a full hash, finalized receipt, and authoritative readback.
+
 ## Planned live proof matrix
 
 Every write row will record exact source revision, account/role, arguments, transaction hash, lifecycle, leader execution, consensus/finality, authoritative pre/post readback, and result. Failed attempts and retries remain in the ledger.
 
 | Case | Purpose | Actor | Methods / readback |
 |---|---|---|---|
-| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deploy; `get_upgraders`; `get_code_hash` |
-| PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | `create_council`; `add_role`; `add_voter`; `freeze_council`; nonce/config views |
-| PD-03 | Continuity and policy-dependent semantics | permissionless assessor | `assess_vacancy`; assessment/role views |
-| PD-04 | Unavailable/ambiguous policy fails safe and retry works | permissionless assessor | `assess_vacancy`; `retry_unresolved`; unchanged/no-ballot readback |
+| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment finalized; `get_upgraders`; `get_code_hash` pending |
+| PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | council/roles/voters/freeze finalized; full short-row hash reconciliation pending |
+| PD-03 | Continuity and policy-dependent semantics | permissionless assessor | blocked at Studio RPC limit before assessment transaction |
+| PD-04 | Unavailable/ambiguous policy fails safe and retry works | permissionless assessor | melkor safe-fail negative proof recorded; replacement retry pending |
 | PD-05 | Ballot below/at quorum, duplicate/unauthorized vote | frozen voters plus outsider | `cast_vote`; ballot/vote views |
 | PD-06 | Candidate decline restores incumbent | selected backup | `decline_succession`; role/ballot views |
 | PD-07 | Candidate acceptance increments epoch | selected backup | `accept_succession`; authority/role views |

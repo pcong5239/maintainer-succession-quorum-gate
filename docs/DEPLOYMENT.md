@@ -11,10 +11,22 @@
 - Constructor arguments: none
 - Locked deployer/upgrader: `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`
 - Linked contracts: none
-- Contract address and deployment transaction: recorded after approved deployment
-- Exact commit and source SHA-256: recorded in the PRE_DEPLOY review package and replaced here with the deployed values after deployment
+- Exact PRE_DEPLOY-approved source revision: `e5e9c9f28283126f9dd8b77b5d34ac84d5a3300a`
+- Contract source SHA-256: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`
+- Replacement contract address: `0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
+- Deployment transaction: `0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`
+- Explorer: `https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
+- Studio deployment status: `FINALIZED`; deployed code-hash/upgrader readback remains pending.
 
 The constructor registers the deployment sender in `gl.storage.Root.get().upgraders`. The public `upgrade(new_code)` method replaces Root Slot code. Every upgrade must preserve the existing storage-field order and types unless a separately reviewed migration plan is approved.
+
+## Current live fixture
+
+- Council creation transaction: `0x725efc08c2de838cb5bf4ae613a098c1de96b7cb10008c7f0aaff5b96ab09c85`.
+- Council policy: `llvm-www`, commit `d8a667df93fe5ef58dd8670f6fc9ffbf2c0f78c9`, path `proposals/LP0004-project-governance.md`, digest `49b4b87fc9cf687f993dce9e3b5b19b37f892bff585688754b5e271a10034836`.
+- Frozen readback: `ACTIVE`, two roles, three voters, quorum two, and no active ballot.
+- A subsequent assessment submission was rejected before transaction creation because Studio returned `Rate limit exceeded: 500 requests per hour` at `2026-08-28T13:04:08Z`; no state mutation occurred.
+- Some setup rows are currently represented by short hashes in the Studio UI and must be reconciled to full hashes before final release evidence.
 
 ## Recovery limits
 
