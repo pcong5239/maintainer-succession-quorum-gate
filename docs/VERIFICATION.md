@@ -9,7 +9,10 @@
 - Replacement contract: `0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
 - Deployment transaction: `0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`
 - Explorer: `https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
-- Studio deployment status: `FINALIZED`; code-hash/upgrader readback and complete deployed-source evidence remain open.
+- Studio deployment status: `FINALIZED`; Explorer reports `SUCCESS` and `Accepted`.
+- Explorer deployed-source readback: 62,490 UTF-8 characters; SHA-256 `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd` (matches local source).
+- `get_upgraders` finalized readback confirms `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
+- `get_code_hash` was attempted in Studio and Explorer but did not return a result; it remains open and is not claimed as PASS.
 
 The exact complete reviewed commit is recorded in each immutable checkpoint package. It is intentionally not embedded as the hash of the commit containing this file, because changing that value would create an impossible self-referential Git hash.
 
@@ -31,6 +34,12 @@ Results: contract `32 passed`; GenVM lint/validation passed with 33 methods; com
 ## Live evidence currently recorded
 
 - Replacement council creation finalized: `0x725efc08c2de838cb5bf4ae613a098c1de96b7cb10008c7f0aaff5b96ab09c85`.
+- Role 1 finalized: `add_role` `0x3904f75aef96d0d32ece1dd5d0327161d9c6a617f3bef9778577b3136a9e3a40`.
+- Role 2 finalized: `add_role` `0x070c1dda7f758561c9e43bfab5a72b67d63520800dd71bad63fea9cef854f956`.
+- Admin voter finalized: `add_voter` `0x1fb939f683ae46666d7bf61ae33f11f160342b1f095f6ea92933ff32b93c7c09`.
+- Role 1 voter finalized: `add_voter` `0x917551acdd70a84349b1570ecf5d1037b53d9639040f945d27f82ddc42aae4d3`.
+- Role 2 backup voter finalized: `add_voter` `0x6fa13beab0604939fd901c6727f4f0d9cd6b1c7b644c4ee27f475ea1ea475837`.
+- Freeze finalized: `freeze_council` `0xe6a902dfc328314c827c458edae06f4bb47b6a380b9f024782e225193547022b`.
 - Frozen council readback: `ACTIVE`, `roles_count=2`, `voters_count=3`, `quorum=2`, `has_active_ballot=false`, `active_ballot_role_id=0`; policy fields match the recorded LLVM fixture.
 - The role-1 assessment attempt was rejected before transaction creation by Studio RPC rate limiting (`Rate limit exceeded: 500 requests per hour`, `2026-08-28T13:04:08Z`); it caused no state mutation.
 - The earlier melkor deployment is retained as a safe-fail negative proof: its assessment returned `POLICY_NOT_SATISFIED` and opened no ballot.
@@ -42,8 +51,8 @@ Every write row will record exact source revision, account/role, arguments, tran
 
 | Case | Purpose | Actor | Methods / readback |
 |---|---|---|---|
-| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment finalized; `get_upgraders`; `get_code_hash` pending |
-| PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | council/roles/voters/freeze finalized; full short-row hash reconciliation pending |
+| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment/source parity/`get_upgraders` PASS; `get_code_hash` pending |
+| PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | council/roles/voters/freeze finalized with full hashes; negative/replay cases pending |
 | PD-03 | Continuity and policy-dependent semantics | permissionless assessor | blocked at Studio RPC limit before assessment transaction |
 | PD-04 | Unavailable/ambiguous policy fails safe and retry works | permissionless assessor | melkor safe-fail negative proof recorded; replacement retry pending |
 | PD-05 | Ballot below/at quorum, duplicate/unauthorized vote | frozen voters plus outsider | `cast_vote`; ballot/vote views |
