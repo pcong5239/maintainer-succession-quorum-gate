@@ -16,7 +16,10 @@
 - Replacement contract address: `0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
 - Deployment transaction: `0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`
 - Explorer: `https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206`
-- Studio deployment status: `FINALIZED`; deployed code-hash/upgrader readback remains pending.
+- Studio/Explorer deployment status: `FINALIZED`; Explorer reports execution `SUCCESS` and `Accepted`.
+- Explorer deployed-source SHA-256: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`, matching the local exact source.
+- Explorer `get_upgraders`: `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
+- Explorer `get_code_hash`: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`.
 
 The constructor registers the deployment sender in `gl.storage.Root.get().upgraders`. The public `upgrade(new_code)` method replaces Root Slot code. Every upgrade must preserve the existing storage-field order and types unless a separately reviewed migration plan is approved.
 

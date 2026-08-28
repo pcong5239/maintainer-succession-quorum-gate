@@ -12,7 +12,7 @@
 - Studio deployment status: `FINALIZED`; Explorer reports `SUCCESS` and `Accepted`.
 - Explorer deployed-source readback: 62,490 UTF-8 characters; SHA-256 `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd` (matches local source).
 - `get_upgraders` finalized readback confirms `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
-- `get_code_hash` was attempted in Studio and Explorer but did not return a result; it remains open and is not claimed as PASS.
+- Explorer `get_code_hash` finalized readback returns `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`, matching the local and deployed-source hashes; the Studio card remained visually stuck while the Explorer query succeeded.
 
 The exact complete reviewed commit is recorded in each immutable checkpoint package. It is intentionally not embedded as the hash of the commit containing this file, because changing that value would create an impossible self-referential Git hash.
 
@@ -51,7 +51,7 @@ Every write row will record exact source revision, account/role, arguments, tran
 
 | Case | Purpose | Actor | Methods / readback |
 |---|---|---|---|
-| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment/source parity/`get_upgraders` PASS; `get_code_hash` pending |
+| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment, source parity, `get_upgraders`, and `get_code_hash` PASS |
 | PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | council/roles/voters/freeze finalized with full hashes; negative/replay cases pending |
 | PD-03 | Continuity and policy-dependent semantics | permissionless assessor | blocked at Studio RPC limit before assessment transaction |
 | PD-04 | Unavailable/ambiguous policy fails safe and retry works | permissionless assessor | melkor safe-fail negative proof recorded; replacement retry pending |
