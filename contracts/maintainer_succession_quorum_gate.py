@@ -251,6 +251,10 @@ Interpret the policy itself, rather than matching isolated words:
   Map only these supported actions: merged pull request or merge -> MERGED_PR; release or
   package publication -> RELEASE; governance/CODEOWNERS version-controlled commit or
   amendment -> GOVERNANCE_COMMIT; explicitly attributed npm publication -> NPM_RELEASE.
+- When the policy explicitly assigns a role-holder or release manager responsibility to
+  publish artifacts under a package index or npm namespace, treat that as an explicit
+  package-publication continuity rule and include NPM_RELEASE. Do not infer this from a
+  generic release, deployment, or registry mention without an explicit publishing duty.
 - If the excerpt is insufficient, contradictory, malformed, or does not explicitly define
   the supported model, fail closed with UNSUPPORTED or AMBIGUOUS. Do not invent omitted rules.
 - Return VALID only when the policy explicitly supports a 90-day threshold, one present

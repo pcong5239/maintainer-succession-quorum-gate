@@ -656,6 +656,14 @@ def test_npm_release_requires_configured_package(contract_module):
     assert gate.get_council()["has_active_ballot"] is False
 
 
+def test_policy_prompt_requires_explicit_package_publication_duty_for_npm_release(contract_module):
+    prompt = contract_module._build_policy_semantics_prompt(
+        "The release manager is responsible for publishing artifacts under the npm namespace."
+    )
+    assert "explicitly assigns a role-holder or release manager responsibility" in prompt
+    assert "generic release, deployment, or registry mention" in prompt
+
+
 def test_incomplete_npm_metadata_fails_safe(contract_module, gate):
     setup_standard_council(contract_module, gate)
     gate.freeze_council()
