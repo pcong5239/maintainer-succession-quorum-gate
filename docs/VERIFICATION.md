@@ -16,7 +16,7 @@
 
 ## Post-PRE_DEPLOY frontend correction
 
-- Corrected frontend revision: `7b41c2e` (`fix: protect frontend reads from stale state and quota`).
+- Corrected frontend revision: `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb` (`fix: protect frontend reads from stale state and quota`).
 - The correction is frontend-only; the deployed contract and contract source remain bound to the PRE_DEPLOY-approved revision and SHA-256 above.
 - Root cause: the frontend used non-final public reads, refreshed the full read batch every 15 seconds, and could overlap batches. Under the observed Studionet `500 requests per hour` limit, a failed read was rendered as “not initialized”, leaving `Create Council` visible against an unknown public state.
 - Correction: public reads request `latest-final`, refresh is bounded to 60 seconds with a single in-flight guard, and setup writes remain disabled while authoritative council state is unavailable.

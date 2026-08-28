@@ -21,7 +21,7 @@
 - Explorer `get_upgraders`: `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash`: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`.
 
-The post-deployment frontend correction is recorded at revision `7b41c2e` (`fix: protect frontend reads from stale state and quota`). It does not change the Intelligent Contract or the deployed contract source. It switches public reads to `latest-final`, bounds refreshes to one 60-second interval at a time, and disables setup writes when the authoritative read is unavailable. The final release review must use the full revision after the documentation entry is committed.
+The post-deployment frontend correction is recorded at revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb` (`fix: protect frontend reads from stale state and quota`). It does not change the Intelligent Contract or the deployed contract source. It switches public reads to `latest-final`, bounds refreshes to one 60-second interval at a time, and disables setup writes when the authoritative read is unavailable. The final release review must use the full revision after the documentation entry is committed.
 
 The constructor registers the deployment sender in `gl.storage.Root.get().upgraders`. The public `upgrade(new_code)` method replaces Root Slot code. Every upgrade must preserve the existing storage-field order and types unless a separately reviewed migration plan is approved.
 

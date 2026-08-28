@@ -65,7 +65,7 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 ## Tests and verification
 
-Current local results for the deployed contract plus the corrected frontend revision `7b41c2e`:
+Current local results for the deployed contract plus the corrected frontend revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb`:
 
 - Contract: 32 tests passed.
 - GenVM lint and validation: passed; 33 public methods.
