@@ -16,14 +16,14 @@ The entries in this section are bound to the pre-correction source that was appr
 - `get_upgraders` finalized readback confirms `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash` finalized readback returns `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`, matching the local and deployed-source hashes; the Studio card remained visually stuck while the Explorer query succeeded.
 
-## Contract semantic correction — local, not deployed
+## Contract semantic correction — deployed and live-verified
 
 - Root cause: the deployed contract placed consequence-bearing policy semantics behind a long natural-language `exec_prompt`. The finalized live assessments `0xe73119008012606dbcf2aa8a2a6526c723ba01e7eaed044be1d704e5b2608a8a` and `0x8794cde28dd409dd52e1d44a5ccacc236897e7999aa3549a4f2b021c59f5f12d` both recorded verified policy bytes but classified policy semantics as `UNSUPPORTED` with `notice_status=ABSENT`; this prevented the intended assessment path and could also create validator disagreement.
 - Correction: after exact SHA-256 verification, the contract supplies GenLayer's interpreter with a deterministic bounded excerpt of the verified policy bytes. The interpreter must derive the absence threshold, notice mode, and qualifying actions; a strict normalizer rejects malformed output. The leader and every validator independently re-fetch the policy/evidence and rerun that interpretation, so the normalized semantic fields are part of consensus and disagreement cannot mutate state.
 - Current local contract source SHA-256: `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`.
 - Regression coverage: contract `41 passed`; GenVM lint/validation passed with 33 methods; `compileall` and `git diff --check` passed. Added coverage includes strict integer semantic typing, configured and structurally complete npm evidence, paired activity ID/timestamp consensus, a long governance document with equal leader/validator prompts, different qualifying-action interpretations, a live-shaped public issue clause, a negated notice interpretation, semantic disagreement without mutation, and model-unavailable behavior.
 - PRE_DEPLOY blocker closure: README deployment links are explicitly historical; `absence_days` accepts only an actual integer; `NPM_RELEASE` requires a configured package and complete `time`/`versions`/`maintainers` metadata with attributable version records; and validator agreement plus the canonical fingerprint include paired qualifying activity IDs and timestamps.
-- No new Studio deployment, assessment, or transaction was made for this correction. The historical deployments remain bound to `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`; a fresh anonymous `PRE_DEPLOY` review is required before one controlled replacement deployment.
+- The corrected source received anonymous `PRE_DEPLOY` approval and was deployed once at `0x14696Ca4114DF2D202b6E993028975169BF02211`. Deployment tx `0xa59b1ab5e3fc14d20aafb852d5176661472c2cdc660cd23625320960be4f098d` is `FINALIZED/SUCCESS/Accepted`; local, Explorer-source, and finalized code-hash readbacks all equal `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`.
 
 ## Post-PRE_DEPLOY frontend correction
 
@@ -51,7 +51,20 @@ npm run build
 
 Results: corrected local contract `41 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
-## Live evidence currently recorded
+## Corrected-source live proof matrix
+
+| Case | Purpose | Evidence and authoritative readback | Result |
+|---|---|---|---|
+| PD-01 | Exact deployment/parity/upgrader | Deploy `0xa59b1ab5e3fc14d20aafb852d5176661472c2cdc660cd23625320960be4f098d`; contract `0x14696Ca4114DF2D202b6E993028975169BF02211`; code hash matches `335ed4…e15ddc`; upgrader `0x34b92E…779D78` | PASS |
+| PD-02 | Frozen configuration | Create `0x3ef8b09150f4769360811ff515b559270e6af0cf1c7d1648d9b51117dd629688`; role `0x868cd829cfb4e6c010e104fac22dac2142766375804143d147028fc6573ecaf6`; voter `0xef853455dea31fc73212481dafa861a89d9486cfd5c9999f7d1e4c4275a46f1a`; freeze `0xbfadd0547bbf0324edfd6e21c11c128a0c090fd78c4f71e3f5b5789e6cb9b9c4`; all `FINALIZED/SUCCESS/Accepted`; readback `ACTIVE`, 1 role, 1 voter, quorum 1 | PASS |
+| PD-03 | Consequential policy/evidence consensus | Assess `0x9bcaa36074c514009af4429e936ea9eebfde190df4d675ece8599b12459a7577` is `FINALIZED/SUCCESS/Accepted`, return `VACANCY_THRESHOLD_MET`; readback policy `SUFFICIENT`, semantics `VALID`, notice `PRESENT`, activity `ZERO_ACTIVITY`, role `SUCCESSION_OPEN`, ballot `ACTIVE` | PASS |
+| PD-05 | Quorum plus duplicate protection | YES `0x6d49b4e43bb7b355549ab8bbb553f2573d948e4e0418c7d411d85c659b347bdf` succeeds and readback is `QUORUM_REACHED`, one YES; delayed duplicate `0xd5e31a2df5e0482d6466ea29f9394d748d1965c34a554c1519bcefc1394e77c5` rolls back `BALLOT_NOT_ACTIVE` without mutation | PASS |
+| PD-07 | Candidate acceptance/epoch | `0xef74e34641cfd999a85e0298bb7567885d9568373827190e60c9cfb31e26bb50` succeeds; successor `0x22A290…F22FB1`, state `SUCCESSOR_ACTIVE`, epoch 2, ballot `ACCEPTED`; delayed duplicate `0x65fa8a17704c9ee96fb7efe15c27a1ba4e09bdf5516342a1784922ee52ebc53d` rolls back `NO_ACTIVE_BALLOT_FOR_ROLE` | PASS |
+| PD-08 | Current-epoch release authority | Create `0x6aa06b46c02ccc4ce3195caf35f87b3d92368dcff7938bf4ecfb2de7d211cfee`; approve `0x2c0cfe770b341e641b3305b77b212f8befaa0156ab287cc022752c88ce4771e5`; finalize `0x9b7a2b2b0c9aebcae0b976580baaeee3cde79f22502f48dacf472c119d73cf81`; all `FINALIZED/SUCCESS/Accepted`; snapshot epoch 2, `1/1`, terminal `APPROVED` | PASS |
+
+All successful writes above have Explorer `FINALIZED`, GenVM `SUCCESS`, consensus `Accepted`, and matching finalized RPC readback. The two delayed duplicate submissions are retained as failed-attempt evidence and are not counted as successful journeys.
+
+## Historical pre-correction live evidence
 
 - Replacement council creation finalized: `0x725efc08c2de838cb5bf4ae613a098c1de96b7cb10008c7f0aaff5b96ab09c85`.
 - Role 1 finalized: `add_role` `0x3904f75aef96d0d32ece1dd5d0327161d9c6a617f3bef9778577b3136a9e3a40`.
@@ -66,26 +79,7 @@ Results: corrected local contract `41 passed`; GenVM lint/validation passed with
 - Explorer consensus data records three disagreeing validators and one agreeing validator in the final round; all successful validator/leader receipts returned `UNRESOLVED` and retained the same contract-state hash `c3198edc038ab3ebbfb1d2a3649648bed3b581c4dd09644e91684678bd1db2bb`. No accepted state transition or succession ballot was produced. The subsequent Studio read attempt hit a generic RPC state-read error, so no assessment/ballot PASS is claimed.
 - Assessment transaction Explorer: `https://explorer-studio.genlayer.com/tx/0x6e37a7e5c5b419477a85b5b0793c8cd44dc55b227b0b347812eead39ae6e6d28`.
 - The earlier melkor deployment is retained as a safe-fail negative proof: its assessment returned `POLICY_NOT_SATISFIED` and opened no ballot.
-- No live PASS is claimed for the assessment, ballot, succession, release, upgrade, or Vercel rows until each has a full hash, finalized receipt, and authoritative readback.
-
-## Planned live proof matrix
-
-Every write row will record exact source revision, account/role, arguments, transaction hash, lifecycle, leader execution, consensus/finality, authoritative pre/post readback, and result. Failed attempts and retries remain in the ledger.
-
-| Case | Purpose | Actor | Methods / readback |
-|---|---|---|---|
-| PD-01 | Exact deployment, source parity, upgrader | locked deployer/upgrader | deployment, source parity, `get_upgraders`, and `get_code_hash` PASS |
-| PD-02 | Frozen configuration and replay/caps | admin plus unauthorized account | council/roles/voters/freeze finalized with full hashes; negative/replay cases pending |
-| PD-03 | Continuity and policy-dependent semantics | permissionless assessor | assessment finalized `UNDETERMINED` after validator disagreement; no state mutation or ballot; positive continuity remains unproven |
-| PD-04 | Unavailable/ambiguous policy fails safe and retry works | permissionless assessor | melkor safe-fail negative proof recorded; replacement retry pending |
-| PD-05 | Ballot below/at quorum, duplicate/unauthorized vote | frozen voters plus outsider | `cast_vote`; ballot/vote views |
-| PD-06 | Candidate decline restores incumbent | selected backup | `decline_succession`; role/ballot views |
-| PD-07 | Candidate acceptance increments epoch | selected backup | `accept_succession`; authority/role views |
-| PD-08 | Current-epoch release approvals and stale invalidation | consumer and active role wallets | release writes/views |
-| PD-09 | Permissionless expiry/finalization | bystander | `finalize_or_expire_ballot`; ballot/role views |
-| PD-10 | Safe upgrade rehearsal and unauthorized rejection | locked upgrader plus outsider | `upgrade`; code/upgrader views and preserved storage |
-
-Rows may be split only where distinct transactions are necessary to prove the stated risk. No live PASS is claimed yet.
+- These historical receipts remain bound only to the pre-correction source. Corrected-source PASS claims are exclusively the matrix above.
 
 ## Known limitations
 

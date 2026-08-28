@@ -23,18 +23,22 @@ This manifest records the source that was approved and deployed before the polic
 - Explorer `get_upgraders`: `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash`: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`.
 
-## Corrected local source pending fresh PRE_DEPLOY
+## Corrected-source deployment manifest
 
 - Corrected local contract source SHA-256: `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`.
 - The correction keeps GenLayer policy interpretation consequential while bounding its context: after exact policy-digest verification, the interpreter receives a deterministic excerpt and returns a strict semantic schema. Validators independently re-fetch the policy/evidence, rerun the interpreter, normalize the fields, and agree before mutation.
 - The corrected source also fails closed on non-integer policy thresholds, unconfigured or incomplete npm evidence required by `NPM_RELEASE`, and any leader/validator mismatch in paired qualifying activity IDs and timestamps.
-- The corrected source has not been deployed. Do not submit another Studio transaction until a fresh anonymous `PRE_DEPLOY` verdict is `APPROVED` for the exact source revision and manifest.
+- Exact source revision: `89781f5100d3b945661535c8df13634e68b21999` (anonymous `PRE_DEPLOY` `APPROVED`).
+- Contract address: `0x14696Ca4114DF2D202b6E993028975169BF02211`.
+- Deployment transaction: `0xa59b1ab5e3fc14d20aafb852d5176661472c2cdc660cd23625320960be4f098d`.
+- Explorer: `https://explorer-studio.genlayer.com/address/0x14696Ca4114DF2D202b6E993028975169BF02211`.
+- Deployment is `FINALIZED/SUCCESS/Accepted`. Explorer source, local source, and finalized `get_code_hash` all match SHA-256 `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`; `get_upgraders` returns the locked account.
 
 The post-deployment frontend correction is recorded at revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb` (`fix: protect frontend reads from stale state and quota`). It does not change the Intelligent Contract or the deployed contract source. It switches public reads to `latest-final`, bounds refreshes to one 60-second interval at a time, and disables setup writes when the authoritative read is unavailable. The final release review must use the full revision after the documentation entry is committed.
 
 The constructor registers the deployment sender in `gl.storage.Root.get().upgraders`. The public `upgrade(new_code)` method replaces Root Slot code. Every upgrade must preserve the existing storage-field order and types unless a separately reviewed migration plan is approved.
 
-## Current live fixture
+## Historical pre-correction live fixture
 
 - Council creation transaction: `0x725efc08c2de838cb5bf4ae613a098c1de96b7cb10008c7f0aaff5b96ab09c85`.
 - Council policy: `llvm-www`, commit `d8a667df93fe5ef58dd8670f6fc9ffbf2c0f78c9`, path `proposals/LP0004-project-governance.md`, digest `49b4b87fc9cf687f993dce9e3b5b19b37f892bff585688754b5e271a10034836`.
