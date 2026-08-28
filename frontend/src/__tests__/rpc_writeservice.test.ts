@@ -76,6 +76,20 @@ describe('RPC Client Deduplication & Cache Safety', () => {
     expect(third).toEqual({ count: 2 });
     expect(callCount).toBe(2);
   });
+
+  it('reads the latest finalized state instead of a non-final snapshot', async () => {
+    const readContract = vi.fn().mockResolvedValue({ initialized: true, state: 'ACTIVE' });
+    vi.spyOn(rpc, 'createGenLayerClient').mockReturnValue({ readContract } as any);
+
+    await rpc.readContract('get_council', []);
+
+    expect(readContract).toHaveBeenCalledWith({
+      address: '0x1111111111111111111111111111111111111111',
+      functionName: 'get_council',
+      args: [],
+      transactionHashVariant: 'latest-final',
+    });
+  });
 });
 
 describe('Governance Repository - Contract Views & Pagination API', () => {

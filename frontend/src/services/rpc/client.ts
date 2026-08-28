@@ -104,6 +104,7 @@ export class RpcClient {
             address: contractAddress as `0x${string}`,
             functionName: method,
             args: args as any,
+            transactionHashVariant: 'latest-final' as any,
           });
 
           // Cache result

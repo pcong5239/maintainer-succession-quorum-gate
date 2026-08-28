@@ -163,6 +163,26 @@ describe('Workbench Components Rendering', () => {
     expect(screen.getByText(/Role #2: bob/i)).toBeInTheDocument();
   });
 
+  it('disables setup writes when authoritative council state is unavailable', () => {
+    const unavailableState: FullCouncilState = {
+      ...mockCouncilState,
+      council: null,
+      roles: [],
+      voters: [],
+      error: 'Failed to fetch governance state from Studionet.',
+    };
+
+    render(
+      <WalletProvider>
+        <SetupWorkbench state={unavailableState} onRefresh={vi.fn()} />
+      </WalletProvider>
+    );
+
+    expect(screen.getAllByText(/public council state is unavailable/i)).toHaveLength(1);
+    expect(screen.getByText(/Setup actions are disabled/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Create Council' })).not.toBeInTheDocument();
+  });
+
   it('enforces 1–3 backup candidates validation on add_role', async () => {
     const draftCouncilState: FullCouncilState = {
       ...mockCouncilState,

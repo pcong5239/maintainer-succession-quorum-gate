@@ -16,6 +16,7 @@ export const SetupWorkbench: React.FC<SetupWorkbenchProps> = ({ state, onRefresh
   const isDraft = council?.state === 'DRAFT';
   const isInitialized = council?.initialized;
   const isAdmin = isConnected && account && council?.admin?.toLowerCase() === account.toLowerCase();
+  const stateUnavailable = Boolean(state.error);
 
   // Create Council form state
   const [nonce, setNonce] = useState(`nonce-${Date.now()}`);
@@ -219,7 +220,15 @@ export const SetupWorkbench: React.FC<SetupWorkbenchProps> = ({ state, onRefresh
           )}
         </div>
 
-        {council?.initialized ? (
+        {state.loading ? (
+          <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-secondary)' }} role="status">
+            <p>Loading authoritative council state...</p>
+          </div>
+        ) : stateUnavailable ? (
+          <div className="alert alert-warning" role="alert">
+            Public council state is unavailable. Initialization and writes stay disabled until an authoritative Studionet read succeeds.
+          </div>
+        ) : council?.initialized ? (
           <div>
             <table className="data-table" style={{ marginBottom: '24px' }}>
               <tbody>
@@ -382,7 +391,15 @@ export const SetupWorkbench: React.FC<SetupWorkbenchProps> = ({ state, onRefresh
           </div>
         )}
 
-        {!isInitialized ? (
+        {state.loading ? (
+          <div className="alert alert-info" role="status">
+            Loading authoritative council state before enabling actions.
+          </div>
+        ) : stateUnavailable ? (
+          <div className="alert alert-warning" role="alert">
+            Setup actions are disabled while the public council read is unavailable. Retry the read before submitting any transaction.
+          </div>
+        ) : !isInitialized ? (
           <form onSubmit={handleCreateCouncil}>
             <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, marginBottom: '12px' }}>
               1. Initialize Council

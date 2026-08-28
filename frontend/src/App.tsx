@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { WalletProvider } from './services/wallet/WalletContext';
 import { Header, TabKey } from './components/Header';
 import { Footer } from './components/Footer';
@@ -33,11 +33,13 @@ const MainWorkbench: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('setup');
   const [state, setState] = useState<FullCouncilState>(initialFullState);
   const [rpcCount, setRpcCount] = useState<number>(0);
+  const loadInFlightRef = useRef(false);
 
   const contractAddress = getContractAddress();
   const isAddressConfigured = isValidAddress(contractAddress);
 
   const loadState = useCallback(async () => {
+    if (loadInFlightRef.current) return;
     if (!isAddressConfigured) {
       setState((prev) => ({
         ...prev,
@@ -48,6 +50,7 @@ const MainWorkbench: React.FC = () => {
       return;
     }
 
+    loadInFlightRef.current = true;
     try {
       const full = await repository.fetchFullGovernanceState();
       setState(full);
@@ -58,18 +61,20 @@ const MainWorkbench: React.FC = () => {
         loading: false,
         error: err?.message || 'Failed to fetch governance state from Studionet.',
       }));
+    } finally {
+      loadInFlightRef.current = false;
     }
   }, [isAddressConfigured]);
 
   useEffect(() => {
     loadState();
 
-    // Safe periodic refresh every 15 seconds when tab is active
+    // Bounded refresh keeps the full public-read batch below Studionet limits.
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && !document.hidden && isAddressConfigured) {
         loadState();
       }
-    }, 15000);
+    }, 60000);
 
     return () => clearInterval(interval);
   }, [loadState, isAddressConfigured]);
