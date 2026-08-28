@@ -105,9 +105,12 @@ def mock_github_activity(contract_module, username, commits, status=200):
     contract_module.gl.nondet.web.pages[governance_url] = (status, json.dumps(governance))
 
 
-def mock_npm_package(contract_module, pkg_name, pkg_data, status=200):
+def mock_npm_package(contract_module, pkg_name, pkg_data, status=200, complete=True):
     url = f"https://registry.npmjs.org/{pkg_name}"
-    contract_module.gl.nondet.web.pages[url] = (status, json.dumps(pkg_data))
+    body = dict(pkg_data) if isinstance(pkg_data, dict) else pkg_data
+    if complete and isinstance(body, dict):
+        body.setdefault("versions", {})
+    contract_module.gl.nondet.web.pages[url] = (status, json.dumps(body))
 
 
 def create_fresh_gate(contract_module):
@@ -526,6 +529,64 @@ def test_consensus_leader_vacancy_vs_validator_continuity_disagrees_no_mutation(
         contract_module.gl.vm.run_nondet_unsafe = orig_run
 
 
+def test_validator_rejects_same_activity_id_with_changed_timestamp(contract_module, gate):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+
+    mock_policy_page(contract_module)
+    first_commits = [
+        {
+            "sha": "1" * 40,
+            "commit": {
+                "author": {"name": "Alice Dev", "date": "2026-07-10T12:00:00Z"},
+                "message": "Merge pull request #1",
+            },
+            "author": {"login": "alice"},
+        }
+    ]
+    second_commits = [
+        {
+            "sha": "1" * 40,
+            "commit": {
+                "author": {"name": "Alice Dev", "date": "2026-07-11T12:00:00Z"},
+                "message": "Merge pull request #1",
+            },
+            "author": {"login": "alice"},
+        }
+    ]
+    mock_github_activity(contract_module, "alice", first_commits)
+    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
+
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["MERGED_PR"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    orig_run = contract_module.gl.vm.run_nondet_unsafe
+
+    def run_with_changed_timestamp(leader_fn, validator_fn):
+        result = leader_fn()
+        mock_github_activity(contract_module, "alice", second_commits)
+        valid = validator_fn(contract_module.gl.vm.Return(result))
+        if not valid:
+            raise contract_module.gl.vm.UserError("VALIDATOR_CONSENSUS_DISAGREEMENT")
+        return result
+
+    try:
+        contract_module.gl.vm.run_nondet_unsafe = run_with_changed_timestamp
+        with pytest.raises(Exception, match="VALIDATOR_CONSENSUS_DISAGREEMENT"):
+            gate.assess_vacancy(1)
+    finally:
+        contract_module.gl.vm.run_nondet_unsafe = orig_run
+
+    assert gate.get_role(1)["authority_state"] == "INCUMBENT"
+    assert gate.get_role(1)["role_epoch"] == 1
+    assert gate.get_council()["has_active_ballot"] is False
+
+
 def test_policy_semantic_llm_failure_yields_unresolved_no_succession(contract_module, gate):
     setup_standard_council(contract_module, gate)
     gate.freeze_council()
@@ -548,6 +609,101 @@ def test_policy_semantic_llm_failure_yields_unresolved_no_succession(contract_mo
     assert outcome == "UNRESOLVED"
     assert gate.get_role(1)["authority_state"] == "HOLD"
     assert len(prompt_calls) == 2
+    assert gate.get_council()["has_active_ballot"] is False
+
+
+@pytest.mark.parametrize("bad_days", [90.9, "90"])
+def test_policy_interpretation_rejects_non_integer_absence_days(contract_module, gate, bad_days):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [])
+    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": bad_days,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["MERGED_PR"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "UNRESOLVED"
+    assert gate.get_role(1)["authority_state"] == "HOLD"
+    assert gate.get_current_assessment(1)["policy_semantics_status"] == "UNRESOLVED"
+    assert gate.get_council()["has_active_ballot"] is False
+
+
+def test_npm_release_requires_configured_package(contract_module):
+    gate = create_fresh_gate(contract_module)
+    set_caller(contract_module, ADMIN)
+    set_time(contract_module, "2026-08-25T12:00:00+00:00")
+    gate.create_council("n-npm-required", "test-org", "test-repo", "", SAMPLE_COMMIT, "GOVERNANCE.md", SAMPLE_DIGEST, 1)
+    gate.add_role(1, contract_module.Address(INCUMBENT_1), "alice", [contract_module.Address(BACKUP_1_1)])
+    gate.add_voter(contract_module.Address(VOTER_1))
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [])
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["NPM_RELEASE"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "UNRESOLVED"
+    assert gate.get_current_assessment(1)["npm_status"] == "UNAVAILABLE"
+    assert gate.get_council()["has_active_ballot"] is False
+
+
+def test_incomplete_npm_metadata_fails_safe(contract_module, gate):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [])
+    mock_npm_package(
+        contract_module,
+        "test-pkg",
+        {"time": {}, "maintainers": [{"name": "alice"}]},
+        complete=False,
+    )
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["NPM_RELEASE"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "UNRESOLVED"
+    assert gate.get_current_assessment(1)["npm_status"] == "UNAVAILABLE"
+    assert gate.get_council()["has_active_ballot"] is False
+
+
+def test_npm_release_missing_publisher_metadata_fails_safe(contract_module, gate):
+    setup_standard_council(contract_module, gate)
+    gate.freeze_council()
+    mock_policy_page(contract_module)
+    mock_github_activity(contract_module, "alice", [])
+    mock_npm_package(
+        contract_module,
+        "test-pkg",
+        {
+            "time": {"1.2.0": "2026-07-20T12:00:00Z"},
+            "versions": {"1.2.0": {}},
+            "maintainers": [{"name": "alice"}],
+        },
+    )
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["NPM_RELEASE"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "UNRESOLVED"
+    assert gate.get_current_assessment(1)["npm_status"] == "UNAVAILABLE"
     assert gate.get_council()["has_active_ballot"] is False
 
 

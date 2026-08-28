@@ -20,8 +20,9 @@ The entries in this section are bound to the pre-correction source that was appr
 
 - Root cause: the deployed contract placed consequence-bearing policy semantics behind a long natural-language `exec_prompt`. The finalized live assessments `0xe73119008012606dbcf2aa8a2a6526c723ba01e7eaed044be1d704e5b2608a8a` and `0x8794cde28dd409dd52e1d44a5ccacc236897e7999aa3549a4f2b021c59f5f12d` both recorded verified policy bytes but classified policy semantics as `UNSUPPORTED` with `notice_status=ABSENT`; this prevented the intended assessment path and could also create validator disagreement.
 - Correction: after exact SHA-256 verification, the contract supplies GenLayer's interpreter with a deterministic bounded excerpt of the verified policy bytes. The interpreter must derive the absence threshold, notice mode, and qualifying actions; a strict normalizer rejects malformed output. The leader and every validator independently re-fetch the policy/evidence and rerun that interpretation, so the normalized semantic fields are part of consensus and disagreement cannot mutate state.
-- Current local contract source SHA-256: `f7a8a415f6b39c1bd5ff2915ec9102a07f911c25bb8306d98ae4a7b73ce1570f`.
-- Regression coverage: contract `35 passed`; GenVM lint/validation passed with 33 methods; `compileall` and `git diff --check` passed. Added coverage includes a long governance document with equal leader/validator prompts, different qualifying-action interpretations, a live-shaped public issue clause, a negated notice interpretation, semantic disagreement without mutation, and model-unavailable behavior.
+- Current local contract source SHA-256: `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`.
+- Regression coverage: contract `41 passed`; GenVM lint/validation passed with 33 methods; `compileall` and `git diff --check` passed. Added coverage includes strict integer semantic typing, configured and structurally complete npm evidence, paired activity ID/timestamp consensus, a long governance document with equal leader/validator prompts, different qualifying-action interpretations, a live-shaped public issue clause, a negated notice interpretation, semantic disagreement without mutation, and model-unavailable behavior.
+- PRE_DEPLOY blocker closure: README deployment links are explicitly historical; `absence_days` accepts only an actual integer; `NPM_RELEASE` requires a configured package and complete `time`/`versions`/`maintainers` metadata with attributable version records; and validator agreement plus the canonical fingerprint include paired qualifying activity IDs and timestamps.
 - No new Studio deployment, assessment, or transaction was made for this correction. The historical deployments remain bound to `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`; a fresh anonymous `PRE_DEPLOY` review is required before one controlled replacement deployment.
 
 ## Post-PRE_DEPLOY frontend correction
@@ -48,7 +49,7 @@ npm run typecheck
 npm run build
 ```
 
-Results: corrected local contract `35 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
+Results: corrected local contract `41 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
 ## Live evidence currently recorded
 

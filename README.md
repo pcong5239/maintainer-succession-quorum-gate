@@ -2,11 +2,12 @@
 
 Maintainer Succession Quorum Gate is a GenLayer governance workbench that asks validators to interpret a frozen public maintenance policy through a bounded context, verifies bounded GitHub/npm continuity evidence, and opens app-local succession authority only after validator consensus and a frozen-member quorum.
 
-## Verified links
+## Historical deployed baseline (pre-correction)
 
-- Studionet contract: [`0xdBaCfc7CBefba1f56a09db99205319142B1A2206`](https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206)
-- Deployment transaction: [`0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`](https://explorer-studio.genlayer.com/tx/0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e)
-- Live application: added after the verified Vercel release
+- Historical Studionet contract: [`0xdBaCfc7CBefba1f56a09db99205319142B1A2206`](https://explorer-studio.genlayer.com/address/0xdBaCfc7CBefba1f56a09db99205319142B1A2206)
+- Historical deployment transaction: [`0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e`](https://explorer-studio.genlayer.com/tx/0x6ba54b428d89a03b5709c7beb47e2d4c047f294a22ad8dbe1df9f490a20cca0e)
+- Corrected local contract source: not deployed; fresh anonymous `PRE_DEPLOY` review is required.
+- Live application: not deployed.
 - Release evidence: [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ## Trust problem
@@ -65,13 +66,13 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 ## Tests and verification
 
-Current local results for the deployed contract plus the corrected frontend revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb`:
+Current local results for the corrected local contract source and historical deployed baseline, plus the corrected frontend revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb`:
 
-- Contract: 35 tests passed, including live-shaped policy semantics, semantic disagreement, and negated-notice regressions.
+- Contract: 41 tests passed, including strict semantic typing, npm evidence fail-safe behavior, and activity timestamp consensus regressions.
 - GenVM lint and validation: passed; 33 public methods.
 - Frontend: 30 tests passed; TypeScript check and production build passed.
-- Studionet deployment is finalized and the replacement council fixture is frozen; the live assessment/matrix remains in progress.
-- A local contract semantic correction is complete but not yet deployed; it requires a fresh anonymous `PRE_DEPLOY` review before one controlled replacement deployment.
+- The historical Studionet deployment is finalized and the replacement council fixture is frozen; it remains bound to the pre-correction source.
+- The corrected local contract source is not deployed; it requires a fresh anonymous `PRE_DEPLOY` review before one controlled replacement deployment.
 - Vercel results are not claimed before the deployment and user-wallet E2E gates complete.
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact-revision evidence ledger.

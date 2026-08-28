@@ -25,8 +25,9 @@ This manifest records the source that was approved and deployed before the polic
 
 ## Corrected local source pending fresh PRE_DEPLOY
 
-- Corrected local contract source SHA-256: `f7a8a415f6b39c1bd5ff2915ec9102a07f911c25bb8306d98ae4a7b73ce1570f`.
+- Corrected local contract source SHA-256: `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`.
 - The correction keeps GenLayer policy interpretation consequential while bounding its context: after exact policy-digest verification, the interpreter receives a deterministic excerpt and returns a strict semantic schema. Validators independently re-fetch the policy/evidence, rerun the interpreter, normalize the fields, and agree before mutation.
+- The corrected source also fails closed on non-integer policy thresholds, unconfigured or incomplete npm evidence required by `NPM_RELEASE`, and any leader/validator mismatch in paired qualifying activity IDs and timestamps.
 - The corrected source has not been deployed. Do not submit another Studio transaction until a fresh anonymous `PRE_DEPLOY` verdict is `APPROVED` for the exact source revision and manifest.
 
 The post-deployment frontend correction is recorded at revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb` (`fix: protect frontend reads from stale state and quota`). It does not change the Intelligent Contract or the deployed contract source. It switches public reads to `latest-final`, bounds refreshes to one 60-second interval at a time, and disables setup writes when the authoritative read is unavailable. The final release review must use the full revision after the documentation entry is committed.

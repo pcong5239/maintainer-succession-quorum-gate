@@ -272,7 +272,15 @@ def _normalize_policy_interpretation(interpreted) -> dict:
             "notice_status": "UNRESOLVED",
         }
 
-    raw_status = str(interpreted.get("status", "")).upper()
+    raw_status_value = interpreted.get("status", "")
+    if not isinstance(raw_status_value, str):
+        return {
+            "status": "UNRESOLVED",
+            "absence_days": 0,
+            "qualifying_actions": [],
+            "notice_status": "UNRESOLVED",
+        }
+    raw_status = raw_status_value.upper()
     if raw_status not in ("VALID", "AMBIGUOUS", "UNSUPPORTED"):
         return {
             "status": "UNRESOLVED",
@@ -282,24 +290,24 @@ def _normalize_policy_interpretation(interpreted) -> dict:
         }
 
     raw_days = interpreted.get("absence_days", 0)
-    if isinstance(raw_days, bool):
+    if not isinstance(raw_days, int) or isinstance(raw_days, bool):
         return {
             "status": "UNRESOLVED",
             "absence_days": 0,
             "qualifying_actions": [],
             "notice_status": "UNRESOLVED",
         }
-    try:
-        absence_days = int(raw_days)
-    except Exception:
-        return {
-            "status": "UNRESOLVED",
-            "absence_days": 0,
-            "qualifying_actions": [],
-            "notice_status": "UNRESOLVED",
-        }
+    absence_days = raw_days
 
-    raw_mode = str(interpreted.get("notice_mode", "")).upper()
+    raw_mode_value = interpreted.get("notice_mode", "")
+    if not isinstance(raw_mode_value, str):
+        return {
+            "status": "UNRESOLVED",
+            "absence_days": absence_days,
+            "qualifying_actions": [],
+            "notice_status": "UNRESOLVED",
+        }
+    raw_mode = raw_mode_value.upper()
     notice_modes = {
         "PUBLIC_SUCCESSION_NOTICE",
         "PUBLIC_INACTIVITY_ISSUE",
@@ -325,7 +333,14 @@ def _normalize_policy_interpretation(interpreted) -> dict:
         }
     normalized_actions: list[str] = []
     for action in raw_actions:
-        normalized = str(action).strip().upper()
+        if not isinstance(action, str):
+            return {
+                "status": "UNRESOLVED",
+                "absence_days": absence_days,
+                "qualifying_actions": [],
+                "notice_status": "UNRESOLVED",
+            }
+        normalized = action.strip().upper()
         if normalized not in allowed_actions:
             return {
                 "status": "UNRESOLVED",
@@ -880,7 +895,11 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
 
             # 3. Fetch & Verify npm Package Metadata
             npm_status = "NOT_CONFIGURED"
-            if c_npm:
+            if "NPM_RELEASE" in qualifying_actions and not c_npm:
+                # A policy that names npm as a qualifying surface cannot prove
+                # absence when the council did not freeze an npm package.
+                npm_status = "UNAVAILABLE"
+            elif c_npm:
                 npm_status = "UNAVAILABLE"
                 try:
                     res_npm = gl.nondet.web.get(npm_url)
@@ -898,36 +917,69 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
                             npm_data = None
 
                         if isinstance(npm_data, dict):
-                            # Check time dict for releases within window attributable to exact user
-                            time_dict = npm_data.get("time", {})
-                            npm_release_in_window_attributed = False
+                            time_dict = npm_data.get("time")
+                            versions_dict = npm_data.get("versions")
+                            maintainers = npm_data.get("maintainers")
+                            # A configured npm surface must be structurally
+                            # complete before it can support a vacancy claim.
+                            metadata_complete = (
+                                isinstance(time_dict, dict)
+                                and isinstance(versions_dict, dict)
+                                and isinstance(maintainers, list)
+                            )
+                            if metadata_complete:
+                                for maintainer in maintainers:
+                                    if not isinstance(maintainer, dict) or not isinstance(maintainer.get("name"), str):
+                                        metadata_complete = False
+                                        break
+                            if metadata_complete:
+                                for tag, tag_time in time_dict.items():
+                                    if tag in ("created", "modified"):
+                                        continue
+                                    if (
+                                        not isinstance(tag, str)
+                                        or not isinstance(tag_time, str)
+                                        or _parse_iso_timestamp(tag_time) == 0
+                                        or tag not in versions_dict
+                                        or not isinstance(versions_dict.get(tag), dict)
+                                    ):
+                                        metadata_complete = False
+                                        break
+                                    version_info = versions_dict.get(tag)
+                                    npm_user = version_info.get("_npmUser")
+                                    if not isinstance(npm_user, dict) or not isinstance(npm_user.get("name"), str):
+                                        metadata_complete = False
+                                        break
 
-                            if isinstance(time_dict, dict):
+                            if not metadata_complete:
+                                npm_status = "UNAVAILABLE"
+                            else:
+                                # Check time dict for releases within window attributable to exact user
+                                npm_release_in_window_attributed = False
+
                                 for tag, tag_time in time_dict.items():
                                     if tag in ("created", "modified"):
                                         continue
                                     tag_ts = _parse_iso_timestamp(str(tag_time))
                                     if window_start_ts <= tag_ts <= window_end_ts:
                                         # Only count if release has attributable publisher matching r_user
-                                        versions_dict = npm_data.get("versions", {})
-                                        ver_info = versions_dict.get(tag, {}) if isinstance(versions_dict, dict) else {}
+                                        ver_info = versions_dict.get(tag, {})
                                         publisher_name = str(ver_info.get("_npmUser", {}).get("name", "")).lower() if isinstance(ver_info, dict) else ""
                                         if "NPM_RELEASE" in qualifying_actions and publisher_name == r_user:
                                             npm_release_in_window_attributed = True
                                             qualifying_ids.append(f"npm:{tag}")
                                             qualifying_timestamps.append(str(tag_time))
 
-                            maintainers = npm_data.get("maintainers", [])
-                            m_names = [str(m.get("name", "")).lower() for m in maintainers if isinstance(m, dict)]
+                                m_names = [str(m.get("name", "")).lower() for m in maintainers if isinstance(m, dict)]
 
-                            if npm_release_in_window_attributed:
-                                npm_status = "ACTIVITY_FOUND"
-                            elif r_user in m_names:
-                                npm_status = "NO_CONFLICT"
-                            elif r_contested and (r_user not in m_names):
-                                npm_status = "CONFLICT"
-                            else:
-                                npm_status = "NO_CONFLICT"
+                                if npm_release_in_window_attributed:
+                                    npm_status = "ACTIVITY_FOUND"
+                                elif r_user in m_names:
+                                    npm_status = "NO_CONFLICT"
+                                elif r_contested and (r_user not in m_names):
+                                    npm_status = "CONFLICT"
+                                else:
+                                    npm_status = "NO_CONFLICT"
                         else:
                             npm_status = "UNAVAILABLE"
                     else:
@@ -936,8 +988,12 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
                     npm_status = "UNAVAILABLE"
 
             # 4. Synthesize Consequential Outcome
-            sorted_ids = sorted(qualifying_ids)
-            sorted_times = sorted(qualifying_timestamps)
+            activity_pairs = sorted(
+                zip(qualifying_ids, qualifying_timestamps),
+                key=lambda pair: (pair[0], pair[1]),
+            )
+            sorted_ids = [pair[0] for pair in activity_pairs]
+            sorted_times = [pair[1] for pair in activity_pairs]
 
             if github_policy_status == "UNAVAILABLE" or github_activity_status == "UNAVAILABLE" or npm_status == "UNAVAILABLE":
                 outcome = OUTCOME_UNRESOLVED
@@ -966,7 +1022,9 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
 
             # Compute stable deterministic fingerprint
             actions_csv = ",".join(qualifying_actions)
-            fp_payload = f"{c_digest}:{r_id}:{r_user}:{window_start_iso}:{window_end_iso}:{github_policy_status}:{policy_semantics_status}:{policy_absence_days}:{actions_csv}:{github_activity_status}:{npm_status}:{notice_status}:{','.join(sorted_ids)}:{outcome}"
+            ids_csv = ",".join(sorted_ids)
+            times_csv = ",".join(sorted_times)
+            fp_payload = f"{c_digest}:{r_id}:{r_user}:{window_start_iso}:{window_end_iso}:{github_policy_status}:{policy_semantics_status}:{policy_absence_days}:{actions_csv}:{github_activity_status}:{npm_status}:{notice_status}:{ids_csv}:{times_csv}:{outcome}"
             fingerprint = hashlib.sha256(fp_payload.encode("utf-8")).hexdigest()
 
             return {
@@ -1026,6 +1084,10 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
                     return False
                 if lr.get("qualifying_activity_ids") != vr["qualifying_activity_ids"]:
                     return False
+                if lr.get("qualifying_activity_timestamps") != vr["qualifying_activity_timestamps"]:
+                    return False
+                if lr.get("qualifying_activity_count") != vr["qualifying_activity_count"]:
+                    return False
                 if lr.get("outcome") != vr["outcome"]:
                     return False
                 if not isinstance(lr.get("reason"), str) or len(lr.get("reason")) > MAX_REASON_LENGTH:
@@ -1046,7 +1108,13 @@ class MaintainerSuccessionQuorumGate(gl.Contract):
         q_times = result.get("qualifying_activity_timestamps", [])
 
         # Recompute deterministic canonical fingerprint
-        canonical_fp_payload = f"{c_digest}:{r_id}:{r_user}:{window_start_iso}:{window_end_iso}:{result.get('github_policy_status')}:{result.get('policy_semantics_status')}:{result.get('policy_absence_days')}:{','.join(result.get('qualifying_actions', []))}:{result.get('github_activity_status')}:{result.get('npm_status')}:{result.get('notice_status')}:{','.join(sorted(q_ids))}:{outcome}"
+        canonical_pairs = sorted(
+            zip(q_ids, q_times),
+            key=lambda pair: (pair[0], pair[1]),
+        )
+        canonical_ids = [pair[0] for pair in canonical_pairs]
+        canonical_times = [pair[1] for pair in canonical_pairs]
+        canonical_fp_payload = f"{c_digest}:{r_id}:{r_user}:{window_start_iso}:{window_end_iso}:{result.get('github_policy_status')}:{result.get('policy_semantics_status')}:{result.get('policy_absence_days')}:{','.join(result.get('qualifying_actions', []))}:{result.get('github_activity_status')}:{result.get('npm_status')}:{result.get('notice_status')}:{','.join(canonical_ids)}:{','.join(canonical_times)}:{outcome}"
         fingerprint = hashlib.sha256(canonical_fp_payload.encode("utf-8")).hexdigest()
 
         # Store Assessment Record
