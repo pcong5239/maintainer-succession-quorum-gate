@@ -65,11 +65,11 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 ## Tests and verification
 
-Current local results for the exact PRE_DEPLOY-approved source revision:
+Current local results for the deployed contract plus the corrected frontend revision `7b41c2e`:
 
 - Contract: 32 tests passed.
 - GenVM lint and validation: passed; 33 public methods.
-- Frontend: 28 tests passed; TypeScript check and production build passed.
+- Frontend: 30 tests passed; TypeScript check and production build passed.
 - Studionet deployment is finalized and the replacement council fixture is frozen; the live assessment/matrix remains in progress.
 - Vercel results are not claimed before the deployment and user-wallet E2E gates complete.
 

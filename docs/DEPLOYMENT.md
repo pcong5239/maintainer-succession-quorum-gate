@@ -21,6 +21,8 @@
 - Explorer `get_upgraders`: `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash`: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`.
 
+The post-deployment frontend correction is recorded at revision `7b41c2e` (`fix: protect frontend reads from stale state and quota`). It does not change the Intelligent Contract or the deployed contract source. It switches public reads to `latest-final`, bounds refreshes to one 60-second interval at a time, and disables setup writes when the authoritative read is unavailable. The final release review must use the full revision after the documentation entry is committed.
+
 The constructor registers the deployment sender in `gl.storage.Root.get().upgraders`. The public `upgrade(new_code)` method replaces Root Slot code. Every upgrade must preserve the existing storage-field order and types unless a separately reviewed migration plan is approved.
 
 ## Current live fixture
@@ -29,6 +31,7 @@ The constructor registers the deployment sender in `gl.storage.Root.get().upgrad
 - Council policy: `llvm-www`, commit `d8a667df93fe5ef58dd8670f6fc9ffbf2c0f78c9`, path `proposals/LP0004-project-governance.md`, digest `49b4b87fc9cf687f993dce9e3b5b19b37f892bff585688754b5e271a10034836`.
 - Frozen readback: `ACTIVE`, two roles, three voters, quorum two, and no active ballot.
 - A subsequent assessment submission was rejected before transaction creation because Studio returned `Rate limit exceeded: 500 requests per hour` at `2026-08-28T13:04:08Z`; no state mutation occurred.
+- The frontend correction was locally verified with 30 frontend tests, typecheck, and production build; no Vercel deployment has been made.
 - Some setup rows are currently represented by short hashes in the Studio UI and must be reconciled to full hashes before final release evidence.
 
 ## Recovery limits

@@ -14,6 +14,15 @@
 - `get_upgraders` finalized readback confirms `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash` finalized readback returns `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`, matching the local and deployed-source hashes; the Studio card remained visually stuck while the Explorer query succeeded.
 
+## Post-PRE_DEPLOY frontend correction
+
+- Corrected frontend revision: `7b41c2e` (`fix: protect frontend reads from stale state and quota`).
+- The correction is frontend-only; the deployed contract and contract source remain bound to the PRE_DEPLOY-approved revision and SHA-256 above.
+- Root cause: the frontend used non-final public reads, refreshed the full read batch every 15 seconds, and could overlap batches. Under the observed Studionet `500 requests per hour` limit, a failed read was rendered as “not initialized”, leaving `Create Council` visible against an unknown public state.
+- Correction: public reads request `latest-final`, refresh is bounded to 60 seconds with a single in-flight guard, and setup writes remain disabled while authoritative council state is unavailable.
+- Corrected frontend verification: `30` tests passed; TypeScript check and production build passed. The build retains only the existing non-blocking bundle-size warning.
+- Any later anonymous review, GitHub/Vercel release, and submission package must bind to the full corrected revision after the documentation commit that records this entry.
+
 The exact complete reviewed commit is recorded in each immutable checkpoint package. It is intentionally not embedded as the hash of the commit containing this file, because changing that value would create an impossible self-referential Git hash.
 
 ## Reproducible local checks
@@ -29,7 +38,7 @@ npm run typecheck
 npm run build
 ```
 
-Results: contract `32 passed`; GenVM lint/validation passed with 33 methods; compileall passed; frontend `28 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
+Results: contract `32 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
 ## Live evidence currently recorded
 
