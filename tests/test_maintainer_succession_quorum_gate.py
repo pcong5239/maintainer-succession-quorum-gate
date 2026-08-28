@@ -526,7 +526,7 @@ def test_consensus_leader_vacancy_vs_validator_continuity_disagrees_no_mutation(
         contract_module.gl.vm.run_nondet_unsafe = orig_run
 
 
-def test_consensus_llm_exception_yields_unresolved_no_succession(contract_module, gate):
+def test_policy_semantic_llm_failure_yields_unresolved_no_succession(contract_module, gate):
     setup_standard_council(contract_module, gate)
     gate.freeze_council()
 
@@ -534,8 +534,12 @@ def test_consensus_llm_exception_yields_unresolved_no_succession(contract_module
     mock_github_activity(contract_module, "alice", [])
     mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
 
-    # LLM execution fails
+    # Policy semantics are consequential and require the GenLayer interpreter;
+    # an unavailable interpreter must fail closed without opening succession.
+    prompt_calls = []
+
     def faulty_exec_prompt(prompt, response_format=None):
+        prompt_calls.append(prompt)
         raise RuntimeError("LLM inference timeout")
 
     contract_module.gl.nondet.exec_prompt = faulty_exec_prompt
@@ -543,37 +547,38 @@ def test_consensus_llm_exception_yields_unresolved_no_succession(contract_module
     outcome = gate.assess_vacancy(1)
     assert outcome == "UNRESOLVED"
     assert gate.get_role(1)["authority_state"] == "HOLD"
+    assert len(prompt_calls) == 2
     assert gate.get_council()["has_active_ballot"] is False
 
 
 def test_policy_semantics_change_whether_same_merge_activity_qualifies(contract_module, gate):
-    setup_standard_council(contract_module, gate)
+    release_only_policy = "Public succession notice is required after 90 days. Qualifying activity: releases only."
+    release_only_digest = hashlib.sha256(release_only_policy.encode("utf-8")).hexdigest()
+    gate = create_fresh_gate(contract_module)
+    set_caller(contract_module, ADMIN)
+    set_time(contract_module, "2026-08-25T12:00:00+00:00")
+    gate.create_council("n-release-only", "test-org", "test-repo", "test-pkg", SAMPLE_COMMIT, "GOVERNANCE.md", release_only_digest, 1)
+    gate.add_role(1, contract_module.Address(INCUMBENT_1), "alice", [contract_module.Address(BACKUP_1_1)])
+    gate.add_voter(contract_module.Address(VOTER_1))
     gate.freeze_council()
-    mock_policy_page(contract_module)
+    mock_policy_page(contract_module, body=release_only_policy)
     mock_github_activity(contract_module, "alice", [{
         "sha": "1" * 40,
         "commit": {"author": {"date": "2026-07-10T12:00:00Z"}, "message": "Merge pull request #1"},
         "author": {"login": "alice"},
     }])
     mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
-    release_only = {"status": "VALID", "absence_days": 90, "notice_required": True, "qualifying_actions": ["RELEASE"]}
-    contract_module.gl.nondet.results = [release_only, release_only]
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["RELEASE"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
 
     assert gate.assess_vacancy(1) == "VACANCY_THRESHOLD_MET"
+    assert gate.get_current_assessment(1)["qualifying_actions"] == ["RELEASE"]
     assert gate.get_current_assessment(1)["qualifying_activity_count"] == 0
-
-
-def test_unsupported_policy_window_fails_safe(contract_module, gate):
-    setup_standard_council(contract_module, gate)
-    gate.freeze_council()
-    mock_policy_page(contract_module)
-    mock_github_activity(contract_module, "alice", [])
-    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
-    unsupported = {"status": "VALID", "absence_days": 60, "notice_required": True, "qualifying_actions": ["MERGED_PR"]}
-    contract_module.gl.nondet.results = [unsupported, unsupported]
-
-    assert gate.assess_vacancy(1) == "POLICY_NOT_SATISFIED"
-    assert gate.get_role(1)["authority_state"] == "HOLD"
 
 
 def test_policy_semantic_disagreement_rejects_without_mutation(contract_module, gate):
@@ -583,14 +588,137 @@ def test_policy_semantic_disagreement_rejects_without_mutation(contract_module, 
     mock_github_activity(contract_module, "alice", [])
     mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
     contract_module.gl.nondet.results = [
-        {"status": "VALID", "absence_days": 90, "notice_required": True, "qualifying_actions": ["RELEASE"]},
-        {"status": "VALID", "absence_days": 90, "notice_required": True, "qualifying_actions": ["MERGED_PR"]},
+        {
+            "status": "VALID",
+            "absence_days": 90,
+            "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+            "qualifying_actions": ["RELEASE"],
+        },
+        {
+            "status": "VALID",
+            "absence_days": 90,
+            "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+            "qualifying_actions": ["MERGED_PR"],
+        },
     ]
 
     with pytest.raises(Exception, match="VALIDATOR_CONSENSUS_DISAGREEMENT"):
         gate.assess_vacancy(1)
     assert gate.get_role(1)["authority_state"] == "INCUMBENT"
     assert gate.get_council()["has_active_ballot"] is False
+
+
+def test_unsupported_policy_window_fails_safe(contract_module, gate):
+    unsupported_policy = "Public succession notice is required after 60 days. Qualifying activity: merged PR."
+    unsupported_digest = hashlib.sha256(unsupported_policy.encode("utf-8")).hexdigest()
+    gate = create_fresh_gate(contract_module)
+    set_caller(contract_module, ADMIN)
+    set_time(contract_module, "2026-08-25T12:00:00+00:00")
+    gate.create_council("n-unsupported-window", "test-org", "test-repo", "test-pkg", SAMPLE_COMMIT, "GOVERNANCE.md", unsupported_digest, 1)
+    gate.add_role(1, contract_module.Address(INCUMBENT_1), "alice", [contract_module.Address(BACKUP_1_1)])
+    gate.add_voter(contract_module.Address(VOTER_1))
+    gate.freeze_council()
+    mock_policy_page(contract_module, body=unsupported_policy)
+    mock_github_activity(contract_module, "alice", [])
+    mock_npm_package(contract_module, "test-pkg", {"time": {}, "maintainers": [{"name": "alice"}]})
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 60,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["MERGED_PR"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "POLICY_NOT_SATISFIED"
+    assert gate.get_role(1)["authority_state"] == "HOLD"
+
+
+def test_policy_prompt_bounds_long_governance_text(contract_module):
+    long_policy = (
+        "Governance Policy: public succession notice is required after 90 days. "
+        "Qualifying activity includes merged pull requests and governance commits. "
+        + ("Operational detail. " * 4000)
+    )
+    long_digest = hashlib.sha256(long_policy.encode("utf-8")).hexdigest()
+    gate = create_fresh_gate(contract_module)
+    set_caller(contract_module, ADMIN)
+    set_time(contract_module, "2026-08-25T12:00:00+00:00")
+    gate.create_council("n-long-policy", "test-org", "test-repo", "", SAMPLE_COMMIT, "GOVERNANCE.md", long_digest, 1)
+    gate.add_role(1, contract_module.Address(INCUMBENT_1), "alice", [contract_module.Address(BACKUP_1_1)])
+    gate.add_voter(contract_module.Address(VOTER_1))
+    gate.freeze_council()
+    mock_policy_page(contract_module, body=long_policy)
+    mock_github_activity(contract_module, "alice", [])
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
+        "qualifying_actions": ["GOVERNANCE_COMMIT", "MERGED_PR"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "VACANCY_THRESHOLD_MET"
+    assert len(contract_module.gl.nondet.prompts) == 2
+    assert contract_module.gl.nondet.prompts[0] == contract_module.gl.nondet.prompts[1]
+    assert len(contract_module.gl.nondet.prompts[0]) < 20000
+
+
+def test_policy_semantics_accepts_live_shaped_public_issue_clause(contract_module, gate):
+    melkor_shaped_policy = (
+        "After 90 days with no maintainer activity, any contributor may open a "
+        "public issue titled Maintainer inactivity. Inactivity means no merges. "
+        "Governance commits and release management are qualifying activity."
+    )
+    policy_digest = hashlib.sha256(melkor_shaped_policy.encode("utf-8")).hexdigest()
+    gate = create_fresh_gate(contract_module)
+    set_caller(contract_module, ADMIN)
+    set_time(contract_module, "2026-08-25T12:00:00+00:00")
+    gate.create_council("n-public-issue", "test-org", "test-repo", "", SAMPLE_COMMIT, "GOVERNANCE.md", policy_digest, 1)
+    gate.add_role(1, contract_module.Address(INCUMBENT_1), "alice", [contract_module.Address(BACKUP_1_1)])
+    gate.add_voter(contract_module.Address(VOTER_1))
+    gate.freeze_council()
+    mock_policy_page(contract_module, body=melkor_shaped_policy)
+    mock_github_activity(contract_module, "alice", [])
+    semantic_result = {
+        "status": "VALID",
+        "absence_days": 90,
+        "notice_mode": "PUBLIC_INACTIVITY_ISSUE",
+        "qualifying_actions": ["GOVERNANCE_COMMIT", "MERGED_PR", "RELEASE"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "VACANCY_THRESHOLD_MET"
+    rec = gate.get_current_assessment(1)
+    assert rec["notice_status"] == "PRESENT"
+    assert rec["qualifying_actions"] == ["GOVERNANCE_COMMIT", "MERGED_PR", "RELEASE"]
+
+
+def test_policy_interpretation_rejects_negated_public_notice_clause(contract_module, gate):
+    policy = (
+        "After 90 days, merged pull requests are qualifying activity. "
+        "A public succession notice is not required."
+    )
+    policy_digest = hashlib.sha256(policy.encode("utf-8")).hexdigest()
+    # Rebuild the fixture with the policy digest/body bound to this exact text.
+    gate = create_fresh_gate(contract_module)
+    set_caller(contract_module, ADMIN)
+    set_time(contract_module, "2026-08-25T12:00:00+00:00")
+    gate.create_council("n-negated-notice", "test-org", "test-repo", "", SAMPLE_COMMIT, "GOVERNANCE.md", policy_digest, 1)
+    gate.add_role(1, contract_module.Address(INCUMBENT_1), "alice", [contract_module.Address(BACKUP_1_1)])
+    gate.add_voter(contract_module.Address(VOTER_1))
+    gate.freeze_council()
+    mock_policy_page(contract_module, body=policy)
+    mock_github_activity(contract_module, "alice", [])
+    semantic_result = {
+        "status": "UNSUPPORTED",
+        "absence_days": 90,
+        "notice_mode": "NONE",
+        "qualifying_actions": ["MERGED_PR"],
+    }
+    contract_module.gl.nondet.results = [semantic_result, semantic_result]
+
+    assert gate.assess_vacancy(1) == "POLICY_NOT_SATISFIED"
+    assert gate.get_current_assessment(1)["notice_status"] == "ABSENT"
 
 
 # =====================================================================

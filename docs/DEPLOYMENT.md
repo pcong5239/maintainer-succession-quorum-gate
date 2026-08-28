@@ -1,6 +1,8 @@
 # Deployment and Recovery
 
-## PRE_DEPLOY manifest
+## Historical PRE_DEPLOY manifest
+
+This manifest records the source that was approved and deployed before the policy-semantics correction. Its deployment receipts remain historical evidence; the approval is invalidated for any new deployment because the contract source has changed.
 
 - Network: GenLayer Studionet
 - Chain ID: `61999` (`0xf22f`)
@@ -20,6 +22,12 @@
 - Explorer deployed-source SHA-256: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`, matching the local exact source.
 - Explorer `get_upgraders`: `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash`: `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`.
+
+## Corrected local source pending fresh PRE_DEPLOY
+
+- Corrected local contract source SHA-256: `f7a8a415f6b39c1bd5ff2915ec9102a07f911c25bb8306d98ae4a7b73ce1570f`.
+- The correction keeps GenLayer policy interpretation consequential while bounding its context: after exact policy-digest verification, the interpreter receives a deterministic excerpt and returns a strict semantic schema. Validators independently re-fetch the policy/evidence, rerun the interpreter, normalize the fields, and agree before mutation.
+- The corrected source has not been deployed. Do not submit another Studio transaction until a fresh anonymous `PRE_DEPLOY` verdict is `APPROVED` for the exact source revision and manifest.
 
 The post-deployment frontend correction is recorded at revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb` (`fix: protect frontend reads from stale state and quota`). It does not change the Intelligent Contract or the deployed contract source. It switches public reads to `latest-final`, bounds refreshes to one 60-second interval at a time, and disables setup writes when the authoritative read is unavailable. The final release review must use the full revision after the documentation entry is committed.
 

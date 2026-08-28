@@ -1,6 +1,8 @@
 # Verification
 
-## Contract implementation revision
+## Historical deployed baseline
+
+The entries in this section are bound to the pre-correction source that was approved and deployed before the semantic root-cause fix. They remain valid historical evidence for deployment parity and safe-fail behavior, but they are not evidence for the corrected contract source below.
 
 - Exact PRE_DEPLOY-approved source revision: `e5e9c9f28283126f9dd8b77b5d34ac84d5a3300a`
 - Contract implementation ancestor: `0b1f6c83ecfe6c1998824fff50c145a799b5021a`
@@ -13,6 +15,14 @@
 - Explorer deployed-source readback: 62,490 UTF-8 characters; SHA-256 `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd` (matches local source).
 - `get_upgraders` finalized readback confirms `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
 - Explorer `get_code_hash` finalized readback returns `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`, matching the local and deployed-source hashes; the Studio card remained visually stuck while the Explorer query succeeded.
+
+## Contract semantic correction — local, not deployed
+
+- Root cause: the deployed contract placed consequence-bearing policy semantics behind a long natural-language `exec_prompt`. The finalized live assessments `0xe73119008012606dbcf2aa8a2a6526c723ba01e7eaed044be1d704e5b2608a8a` and `0x8794cde28dd409dd52e1d44a5ccacc236897e7999aa3549a4f2b021c59f5f12d` both recorded verified policy bytes but classified policy semantics as `UNSUPPORTED` with `notice_status=ABSENT`; this prevented the intended assessment path and could also create validator disagreement.
+- Correction: after exact SHA-256 verification, the contract supplies GenLayer's interpreter with a deterministic bounded excerpt of the verified policy bytes. The interpreter must derive the absence threshold, notice mode, and qualifying actions; a strict normalizer rejects malformed output. The leader and every validator independently re-fetch the policy/evidence and rerun that interpretation, so the normalized semantic fields are part of consensus and disagreement cannot mutate state.
+- Current local contract source SHA-256: `f7a8a415f6b39c1bd5ff2915ec9102a07f911c25bb8306d98ae4a7b73ce1570f`.
+- Regression coverage: contract `35 passed`; GenVM lint/validation passed with 33 methods; `compileall` and `git diff --check` passed. Added coverage includes a long governance document with equal leader/validator prompts, different qualifying-action interpretations, a live-shaped public issue clause, a negated notice interpretation, semantic disagreement without mutation, and model-unavailable behavior.
+- No new Studio deployment, assessment, or transaction was made for this correction. The historical deployments remain bound to `ded9bec229e9fc635cb47b8b1ab09e37b69ca7d15b410efd95eed78cc2a227bd`; a fresh anonymous `PRE_DEPLOY` review is required before one controlled replacement deployment.
 
 ## Post-PRE_DEPLOY frontend correction
 
@@ -38,7 +48,7 @@ npm run typecheck
 npm run build
 ```
 
-Results: contract `32 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
+Results: corrected local contract `35 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
 ## Live evidence currently recorded
 

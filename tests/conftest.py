@@ -90,7 +90,7 @@ class Nondet:
         self.default_result = {
             "status": "VALID",
             "absence_days": 90,
-            "notice_required": True,
+            "notice_mode": "PUBLIC_SUCCESSION_NOTICE",
             "qualifying_actions": ["GOVERNANCE_COMMIT", "MERGED_PR", "NPM_RELEASE", "RELEASE"],
         }
 
@@ -101,9 +101,9 @@ class Nondet:
             return dict(self.results.pop(0))
         lower = prompt.lower()
         if "contradictory and malformed" in lower:
-            return {"status": "AMBIGUOUS", "absence_days": 0, "notice_required": False, "qualifying_actions": []}
+            return {"status": "AMBIGUOUS", "absence_days": 0, "notice_mode": "AMBIGUOUS", "qualifying_actions": []}
         if "general readme" in lower:
-            return {"status": "UNSUPPORTED", "absence_days": 0, "notice_required": False, "qualifying_actions": []}
+            return {"status": "UNSUPPORTED", "absence_days": 0, "notice_mode": "NONE", "qualifying_actions": []}
         return dict(self.default_result)
 
 

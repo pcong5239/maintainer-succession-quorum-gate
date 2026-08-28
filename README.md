@@ -1,6 +1,6 @@
 # Maintainer Succession Quorum Gate
 
-Maintainer Succession Quorum Gate is a GenLayer governance workbench that interprets a frozen public maintenance policy, verifies bounded GitHub/npm continuity evidence, and opens app-local succession authority only after validator consensus and a frozen-member quorum.
+Maintainer Succession Quorum Gate is a GenLayer governance workbench that asks validators to interpret a frozen public maintenance policy through a bounded context, verifies bounded GitHub/npm continuity evidence, and opens app-local succession authority only after validator consensus and a frozen-member quorum.
 
 ## Verified links
 
@@ -15,13 +15,13 @@ Remaining maintainers could falsely declare a critical role vacant, while an ina
 
 ## Why GenLayer is essential
 
-Validators independently fetch the exact frozen policy and public evidence. They interpret whether the policy adopts the supported 90-day notice model and which supported actions—merged PR, release, governance-path commit, or attributed npm release—qualify. They then agree on normalized policy semantics, evidence facts, outcome, and fingerprint. Only `VACANCY_THRESHOLD_MET` opens a succession ballot; unavailable, ambiguous, conflicting, or unsupported evidence fails safe.
+Validators independently fetch the exact frozen policy and public evidence. GenLayer's non-deterministic interpreter derives whether the policy adopts the supported 90-day notice model and which supported actions—merged PR, release, governance-path commit, or attributed npm release—qualify. A deterministic excerpt bounds long-document context, while a strict normalizer rejects malformed semantic output. Validators then agree on the normalized policy semantics, evidence facts, outcome, and fingerprint. Unsupported or ambiguous policy wording fails safe; only `VACANCY_THRESHOLD_MET` opens a succession ballot.
 
 ## How it works
 
 1. The admin creates a council, adds 1–5 roles with ordered backups, adds up to 12 voters, then permanently freezes the configuration.
 2. An incumbent may acknowledge or contest their role.
-3. Any account may request an assessment. Validators interpret the frozen policy and re-fetch bounded evidence.
+3. Any account may request an assessment. Validators independently interpret the frozen policy excerpt and re-fetch bounded evidence.
 4. If the public-evidence threshold is met, frozen voters cast one `YES`, `NO`, or `ABSTAIN` vote.
 5. Quorum selects the pre-ranked backup; only that candidate may accept or decline succession.
 6. Acceptance changes active app-local authority and increments the role epoch.
@@ -67,10 +67,11 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 Current local results for the deployed contract plus the corrected frontend revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb`:
 
-- Contract: 32 tests passed.
+- Contract: 35 tests passed, including live-shaped policy semantics, semantic disagreement, and negated-notice regressions.
 - GenVM lint and validation: passed; 33 public methods.
 - Frontend: 30 tests passed; TypeScript check and production build passed.
 - Studionet deployment is finalized and the replacement council fixture is frozen; the live assessment/matrix remains in progress.
+- A local contract semantic correction is complete but not yet deployed; it requires a fresh anonymous `PRE_DEPLOY` review before one controlled replacement deployment.
 - Vercel results are not claimed before the deployment and user-wallet E2E gates complete.
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact-revision evidence ledger.
@@ -83,6 +84,7 @@ Studionet uses RPC `https://studio.genlayer.com/api`, chain ID `61999`, and `htt
 
 - Policy bytes must match the frozen SHA-256 digest.
 - Only supported policy semantics can authorize an assessment outcome.
+- Policy interpretation is deliberately bounded: the interpreter must identify explicit succession/vacancy notice or public maintainer-inactivity issue semantics; negated, ambiguous, malformed, and unsupported output fails closed.
 - GitHub/npm usernames are evidence identifiers, not identity proof.
 - Full 30-record pages are treated as potentially truncated, never as proof of absence.
 - HTTP `0`, `429`, and `5xx` evidence failures resolve safely.
