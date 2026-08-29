@@ -43,8 +43,8 @@ export const AssessmentWorkbench: React.FC<AssessmentWorkbenchProps> = ({ state,
         'assess_vacancy',
         [selectedRoleId],
         async () => {
-          const updated = await repository.getRole(selectedRoleId);
-          return updated.authority_state !== 'ASSESSING';
+          const updated = await repository.getCurrentAssessment(selectedRoleId);
+          return updated?.role_id === selectedRoleId;
         },
         `assess_vacancy(role_id: ${selectedRoleId})`
       );
@@ -65,8 +65,8 @@ export const AssessmentWorkbench: React.FC<AssessmentWorkbenchProps> = ({ state,
         'retry_unresolved',
         [selectedRoleId],
         async () => {
-          const updated = await repository.getRole(selectedRoleId);
-          return updated.authority_state !== 'ASSESSING';
+          const updated = await repository.getCurrentAssessment(selectedRoleId);
+          return updated?.role_id === selectedRoleId;
         },
         `retry_unresolved(role_id: ${selectedRoleId})`
       );
@@ -339,8 +339,8 @@ export const AssessmentWorkbench: React.FC<AssessmentWorkbenchProps> = ({ state,
               disabled={
                 !isConnected ||
                 council.state !== 'ACTIVE' ||
-                selectedRole?.authority_state === 'ASSESSING' ||
-                selectedRole?.authority_state === 'SUCCESSION_OPEN'
+                !selectedRole ||
+                !['INCUMBENT', 'HOLD'].includes(selectedRole.authority_state)
               }
             >
               Assess Role #{selectedRoleId}

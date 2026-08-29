@@ -90,6 +90,14 @@ describe('RPC Client Deduplication & Cache Safety', () => {
       transactionHashVariant: 'latest-final',
     });
   });
+
+  it('does not retry an exhausted hourly quota', async () => {
+    const readContract = vi.fn().mockRejectedValue(new Error('Rate limit exceeded: 500 requests per hour'));
+    vi.spyOn(rpc, 'createGenLayerClient').mockReturnValue({ readContract } as any);
+
+    await expect(rpc.readContract('get_council', [])).rejects.toThrow(/500 requests per hour/);
+    expect(readContract).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Governance Repository - Contract Views & Pagination API', () => {
@@ -183,6 +191,13 @@ describe('Governance Repository - Contract Views & Pagination API', () => {
     // 18. get_caps
     await repo.getCaps();
     expect(readSpy).toHaveBeenLastCalledWith('get_caps');
+  });
+
+  it('propagates current-assessment read failures to authoritative readback callers', async () => {
+    const error = new Error('Rate limit exceeded: 500 requests per hour');
+    vi.spyOn(rpcClient, 'readContract').mockRejectedValue(error);
+
+    await expect(repo.getCurrentAssessment(1)).rejects.toThrow(/500 requests per hour/);
   });
 
   it('correctly aggregates paginated roles, voters, and release intents', async () => {

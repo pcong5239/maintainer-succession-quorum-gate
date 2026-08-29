@@ -122,6 +122,14 @@ export class RpcClient {
             String(error?.message || '').includes('429') ||
             String(error?.message || '').toLowerCase().includes('rate limit');
 
+          // An hourly quota is not recoverable with a short retry loop. Retrying
+          // here only creates more RPC traffic and can hide the real readback
+          // failure from the user.
+          const isHourlyQuota = String(error?.message || '').toLowerCase().includes('requests per hour');
+          if (isHourlyQuota) {
+            throw error;
+          }
+
           if (isRateLimit && attempt <= maxRetries) {
             // Check for Retry-After header or compute exponential jitter
             let retryAfterMs = 2500 * Math.pow(1.5, attempt) + Math.random() * 1000;

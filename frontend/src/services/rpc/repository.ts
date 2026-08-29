@@ -54,12 +54,8 @@ export class GovernanceRepository {
 
   // 7. get_current_assessment
   public async getCurrentAssessment(roleId: number): Promise<AssessmentRecordView | null> {
-    try {
-      const res = await rpcClient.readContract<AssessmentRecordView>('get_current_assessment', [roleId]);
-      return res && res.role_id ? res : null;
-    } catch {
-      return null;
-    }
+    const res = await rpcClient.readContract<AssessmentRecordView>('get_current_assessment', [roleId]);
+    return res && res.role_id ? res : null;
   }
 
   // 8. get_assessment_history
@@ -203,7 +199,7 @@ export class GovernanceRepository {
       const latestAssessments: Record<number, AssessmentRecordView> = {};
       await Promise.all(
         roles.map(async (r) => {
-          const rec = await this.getCurrentAssessment(r.role_id);
+          const rec = await this.getCurrentAssessment(r.role_id).catch(() => null);
           if (rec) {
             latestAssessments[r.role_id] = rec;
           }
