@@ -34,6 +34,12 @@ The entries in this section are bound to the pre-correction source that was appr
 - Corrected frontend verification: `30` tests passed; TypeScript check and production build passed. The build retains only the existing non-blocking bundle-size warning.
 - Any later anonymous review, GitHub/Vercel release, and submission package must bind to the full corrected revision after the documentation commit that records this entry.
 
+## Final frontend quota/readback correction
+
+- Exact approved frontend revision: `d7d9d0e55ee1db5531040894819b53a128f158cb`.
+- The final correction stops authoritative readback immediately on a non-retryable `500 requests per hour` quota error and adds a regression proving one readback attempt before `RECOVERABLE_FAILURE`.
+- Frontend verification at this revision: `33` tests passed; TypeScript check, production build, and `git diff --check` passed. Contract source and Studionet deployment are unchanged.
+
 The exact complete reviewed commit is recorded in each immutable checkpoint package. It is intentionally not embedded as the hash of the commit containing this file, because changing that value would create an impossible self-referential Git hash.
 
 ## Reproducible local checks
@@ -51,15 +57,15 @@ npm run build
 
 Results: corrected local contract `42 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
-## Production Vercel deployment — user E2E pending
+## Production Vercel deployment — bounded wallet/UI E2E
 
 - GitHub repository: `https://github.com/pcong5239/maintainer-succession-quorum-gate`.
-- Pushed revision: `9297c92c779344985f164955f0d68017dad39dca` before this documentation-only release record.
+- Final frontend correction revision: `d7d9d0e55ee1db5531040894819b53a128f158cb`.
 - Vercel project: `https://vercel.com/pcong/maintainer-succession-quorum-gate`.
 - Production URL: `https://maintainer-succession-quorum-gate.vercel.app`.
-- Initial production deployment from the pushed source: `dpl_HZvra6aiG46Qjp1iJUrkktjnpX2r`, `READY`, with the Vite build succeeding from `frontend/` and `VITE_CONTRACT_ADDRESS` bound to the verified Studionet contract `0x14696Ca4114DF2D202b6E993028975169BF02211`.
-- Primary-AI smoke check: clean public load rendered the real `ACTIVE` council state, `sepahead/melkor`, one role at `SUCCESSOR_ACTIVE` epoch 2, the correct contract link, and bounded `RPC Reads: 9` after the transient Studionet rate-limit window cleared.
-- Required next gate: the user must run the final exact-release E2E with a separate MetaMask, OKX Wallet, or Rabby account. No user E2E PASS is claimed yet.
+- Controlled production deployment from the approved revision: `dpl_DVfMxrR6DjVsacLap8ZrdWbiw8eJ`, `READY`, with the Vite build succeeding from `frontend/` and `VITE_CONTRACT_ADDRESS` bound to the verified Studionet contract `0x14696Ca4114DF2D202b6E993028975169BF02211`.
+- Wallet/UI E2E: Chrome connected the external wallet path with account `0x5d598f10a428fb2039edbc3ace83351650b286e0` on chain `61999`. After the bounded RPC recovery, the production UI rendered the real `ACTIVE` council, assessment attempt `2`, role `SUCCESSION_OPEN` epoch `2`, and the corrected `Assess Role #1` control was disabled. No duplicate assessment was sent because the on-chain role was already in succession.
+- Prior signed production transaction retained as evidence: `0x2ae6de8e800c9cb8baba0a4582041c3c082ad210b0a52506113bf4c64b2f40ab`, finalized independently as `MAJORITY_AGREE` with GenVM return `VACANCY_THRESHOLD_MET`; its initial frontend readback failure was traced to the exhausted hourly RPC quota and is not counted as a verified UI success.
 
 ## Corrected-source live proof matrix
 

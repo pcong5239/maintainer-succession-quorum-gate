@@ -67,14 +67,14 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 ## Tests and verification
 
-Current local results for the corrected local contract source and historical deployed baseline, plus the corrected frontend revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb`:
+Current local results for the corrected local contract source and the frontend revision `d7d9d0e55ee1db5531040894819b53a128f158cb`:
 
 - Contract: 42 tests passed, including strict semantic typing, npm evidence fail-safe behavior, and activity timestamp consensus regressions.
 - GenVM lint and validation: passed; 33 public methods.
-- Frontend: 30 tests passed; TypeScript check and production build passed.
+- Frontend: 33 tests passed; TypeScript check and production build passed.
 - The corrected source is deployed with exact source parity and finalized readbacks.
 - The live matrix covers council setup, policy/evidence consensus, quorum, succession, duplicate rejection, and current-epoch release approval.
-- Production deployment is available at [`maintainer-succession-quorum-gate.vercel.app`](https://maintainer-succession-quorum-gate.vercel.app); user-wallet E2E evidence remains a required release gate.
+- Production deployment is available at [`maintainer-succession-quorum-gate.vercel.app`](https://maintainer-succession-quorum-gate.vercel.app); bounded external-wallet/UI E2E evidence is recorded in `docs/VERIFICATION.md`.
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact-revision evidence ledger.
 
