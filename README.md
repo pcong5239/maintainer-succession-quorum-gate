@@ -68,7 +68,7 @@ Copy `frontend/.env.example` to a local environment file and set `VITE_CONTRACT_
 
 Current local results for the corrected local contract source and historical deployed baseline, plus the corrected frontend revision `7b41c2ed63a75d4da9e207eec53ddff335d9c0fb`:
 
-- Contract: 41 tests passed, including strict semantic typing, npm evidence fail-safe behavior, and activity timestamp consensus regressions.
+- Contract: 42 tests passed, including strict semantic typing, npm evidence fail-safe behavior, and activity timestamp consensus regressions.
 - GenVM lint and validation: passed; 33 public methods.
 - Frontend: 30 tests passed; TypeScript check and production build passed.
 - The corrected source is deployed with exact source parity and finalized readbacks.
