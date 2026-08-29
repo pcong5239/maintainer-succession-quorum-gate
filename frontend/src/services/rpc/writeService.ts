@@ -14,6 +14,9 @@ import type {
   WriteResult,
 } from '../../types/contract';
 
+const isNonRetryableQuotaError = (error: unknown): boolean =>
+  String((error as any)?.message || error || '').toLowerCase().includes('requests per hour');
+
 export class WriteSafetyService {
   private inFlightLock = false;
   private currentOperation: PendingWriteOperation | null = null;
@@ -417,6 +420,9 @@ export class WriteSafetyService {
           readbackSuccess = await readbackFn();
           if (readbackSuccess) break;
         } catch (rbErr) {
+          if (isNonRetryableQuotaError(rbErr)) {
+            throw rbErr;
+          }
           console.warn('Readback attempt encountered error, retrying:', rbErr);
         }
         await new Promise((r) => setTimeout(r, 600));

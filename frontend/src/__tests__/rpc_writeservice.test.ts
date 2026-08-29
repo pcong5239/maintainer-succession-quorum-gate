@@ -401,6 +401,34 @@ describe('Write Safety Service Single-Flight & Recovery Invariants', () => {
     expect(currentOp?.stage).not.toBe('VERIFIED_SUCCESS');
   });
 
+  it('does not retry authoritative readback after an exhausted hourly quota', async () => {
+    const mockProvider: EIP1193Provider = { request: vi.fn() };
+    vi.spyOn(rpcClient, 'createGenLayerClient').mockReturnValue({
+      writeContract: vi.fn().mockResolvedValue('0x9999999999999999999999999999999999999999999999999999999999999999'),
+      waitForTransactionReceipt: vi.fn().mockResolvedValue({
+        status: 'FINALIZED',
+        result: 'SUCCESS',
+        txExecutionResult: 'SUCCESS',
+      }),
+    } as any);
+    vi.spyOn(service as any, 'probeStorageCapability').mockReturnValue(true);
+
+    const readback = vi.fn().mockRejectedValue(new Error('Rate limit exceeded: 500 requests per hour'));
+
+    await expect(
+      service.executeWrite(
+        mockProvider,
+        '0x2222222222222222222222222222222222222222',
+        'assess_vacancy',
+        [1],
+        readback
+      )
+    ).rejects.toThrow(/500 requests per hour/);
+
+    expect(readback).toHaveBeenCalledTimes(1);
+    expect(service.getCurrentOperation()?.stage).toBe('RECOVERABLE_FAILURE');
+  });
+
   it('restored persisted operation requires receipt and authoritative readback before verified success', async () => {
     const pendingOp = {
       id: 'tx_restored_1',
