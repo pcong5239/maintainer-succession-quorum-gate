@@ -7,7 +7,8 @@ Maintainer Succession Quorum Gate is a GenLayer governance workbench that asks v
 - Contract: [`0x14696Ca4114DF2D202b6E993028975169BF02211`](https://explorer-studio.genlayer.com/address/0x14696Ca4114DF2D202b6E993028975169BF02211)
 - Deployment transaction: [`0xa59b1ab5e3fc14d20aafb852d5176661472c2cdc660cd23625320960be4f098d`](https://explorer-studio.genlayer.com/tx/0xa59b1ab5e3fc14d20aafb852d5176661472c2cdc660cd23625320960be4f098d)
 - Deployed source SHA-256: `335ed41da45bde9365b9b4ef19f999bb2b4b66b03a9dbdf6372bfba731e15ddc`
-- Live application: not deployed.
+- Live application: [`maintainer-succession-quorum-gate.vercel.app`](https://maintainer-succession-quorum-gate.vercel.app)
+- Vercel project: [`pcong/maintainer-succession-quorum-gate`](https://vercel.com/pcong/maintainer-succession-quorum-gate)
 - Release evidence: [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ## Trust problem
@@ -73,7 +74,7 @@ Current local results for the corrected local contract source and historical dep
 - Frontend: 30 tests passed; TypeScript check and production build passed.
 - The corrected source is deployed with exact source parity and finalized readbacks.
 - The live matrix covers council setup, policy/evidence consensus, quorum, succession, duplicate rejection, and current-epoch release approval.
-- Vercel results are not claimed before the deployment and user-wallet E2E gates complete.
+- Production deployment is available at [`maintainer-succession-quorum-gate.vercel.app`](https://maintainer-succession-quorum-gate.vercel.app); user-wallet E2E evidence remains a required release gate.
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact-revision evidence ledger.
 

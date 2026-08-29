@@ -51,6 +51,16 @@ npm run build
 
 Results: corrected local contract `42 passed`; GenVM lint/validation passed with 33 methods; compileall passed; corrected frontend `30 passed`; typecheck and build passed. The build reports a non-blocking bundle-size warning.
 
+## Production Vercel deployment — user E2E pending
+
+- GitHub repository: `https://github.com/pcong5239/maintainer-succession-quorum-gate`.
+- Pushed revision: `9297c92c779344985f164955f0d68017dad39dca` before this documentation-only release record.
+- Vercel project: `https://vercel.com/pcong/maintainer-succession-quorum-gate`.
+- Production URL: `https://maintainer-succession-quorum-gate.vercel.app`.
+- Initial production deployment from the pushed source: `dpl_HZvra6aiG46Qjp1iJUrkktjnpX2r`, `READY`, with the Vite build succeeding from `frontend/` and `VITE_CONTRACT_ADDRESS` bound to the verified Studionet contract `0x14696Ca4114DF2D202b6E993028975169BF02211`.
+- Primary-AI smoke check: clean public load rendered the real `ACTIVE` council state, `sepahead/melkor`, one role at `SUCCESSOR_ACTIVE` epoch 2, the correct contract link, and bounded `RPC Reads: 9` after the transient Studionet rate-limit window cleared.
+- Required next gate: the user must run the final exact-release E2E with a separate MetaMask, OKX Wallet, or Rabby account. No user E2E PASS is claimed yet.
+
 ## Corrected-source live proof matrix
 
 | Case | Purpose | Evidence and authoritative readback | Result |
