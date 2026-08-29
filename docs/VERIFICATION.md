@@ -64,6 +64,18 @@ Results: corrected local contract `41 passed`; GenVM lint/validation passed with
 
 All successful writes above have Explorer `FINALIZED`, GenVM `SUCCESS`, consensus `Accepted`, and matching finalized RPC readback. The two delayed duplicate submissions are retained as failed-attempt evidence and are not counted as successful journeys.
 
+## Semantic correction continuity proof — exact revision `03da7ace`
+
+- Exact reviewed source revision: `03da7acee7488b26db11c6353ade64cb397a9701`.
+- Current contract source SHA-256: `798e579291b3b8aea2a75e65c3b11704d504949cd59adc03e6ee7020208c40ca`.
+- Anonymous `PRE_DEPLOY` verdict: `APPROVED`, no blocking or non-blocking findings; deployment permission was limited to one controlled continuity assessment.
+- Disposable Studionet contract: `0xc0c940Cdb1A3ac2448826e52dC31304f4032B784`; deployment tx `0xc5e8ebcbd4eb44090d5154acdba44bd180ec9663a7b05e2bda391e68daa21358` — `FINALIZED`, sender `0x34b92E6553eaCA11A00A9d86d75d8a7881779D78`.
+- Frozen fixture: `sepahead/melkor`, commit `692c76f79f987cb9e5baed1ff4277b667649b64a`, path `GOVERNANCE.md`, digest `7dd544e04b50ad500f8636dec54935628b21b9b941558aec8e50932bf838b312`, npm package `ethers`, quorum `1`; council `ACTIVE`, one role, one voter, no active ballot.
+- Setup receipts: council `0x15d2a2be0faa2d866c44cbc190ef1672fc22502465dc343e3b09f2deb385e9f0`; role `0x3992eab7b33821ec8767f763e3852452745ccff0e7d002c86af4e1b7e16b218e`; voter `0xd899d8e3ee032523150c56ce0e3fe7a4caddd7d6637e4a804d42f8e53109dfed`; freeze `0xf75aa83a7560ccb9a580253e9ff29685885f5055b0d727135c8043b7fe3be4a3`.
+- One accidental duplicate role attempt was retained as negative evidence: `0x763c04fae6fb22aaac3d084998e0889f5ddfe3a076b5c2d1e4a241659167a448` finalized with GenVM `ERROR`, rollback `DUPLICATE_ROLE_ID`, and no state mutation.
+- Required continuity assessment: `0xf9fbdb5c94060d020e6ce02f596ef456b5d57f57b1969bb48a78c303c612ea77` — Explorer `FINALIZED`, GenVM `SUCCESS`, return `CONTINUITY_PRESENT`.
+- Finalized Explorer/authoritative readback: `policy_semantics_status=VALID`, `github_policy_status=SUFFICIENT`, `github_activity_status=ZERO_ACTIVITY`, `notice_status=PRESENT`, `npm_status=ACTIVITY_FOUND`, `qualifying_actions=[GOVERNANCE_COMMIT, MERGED_PR, NPM_RELEASE, RELEASE]`, `qualifying_activity_ids=[npm:6.17.0]`, `qualifying_activity_count=1`, role authority `INCUMBENT`, `is_release_authorized=true`, role epoch `1`, and no active ballot. This closes the reviewer continuity blocker without redeploying the release contract or retrying the assessment.
+
 ## Historical pre-correction live evidence
 
 - Replacement council creation finalized: `0x725efc08c2de838cb5bf4ae613a098c1de96b7cb10008c7f0aaff5b96ab09c85`.
